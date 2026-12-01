@@ -3,7 +3,7 @@
 A restaurant order-management system, built as a **practice and portfolio project** to learn OOP, SOLID, design
 patterns, Clean Architecture, EF Core, microservices and Docker. Clarity and teaching value come before cleverness:
 every step of the build is one commit, written down in [PLAN.md](PLAN.md), and every phase ends with a write-up of
-what was learned ([phase 1–5 notes](docs/)).
+what was learned ([phase 1–5 notes](docs/); a detailed tour of every service, class and concept is in the [study guide](docs/study-guide.md)).
 
 A waiter takes a table's order, the kitchen sees it appear live, cooks it, and the waiter is told when it is ready.
 Behind that screen there are four services that never call each other: they announce facts through a message broker.
