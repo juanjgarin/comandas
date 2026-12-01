@@ -28,6 +28,11 @@
     <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
   </ItemGroup>
 
+  <!-- Structured logging (Apache 2.0). 10.x is the line for .NET 10; brings the console sink and JSON (CLEF) formatters. -->
+  <ItemGroup>
+    <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0" />
+  </ItemGroup>
+
   <!-- HTTP API: .NET generates the OpenAPI document; Swagger UI only displays it (no Swashbuckle generator) -->
   <ItemGroup>
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />

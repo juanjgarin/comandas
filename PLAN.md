@@ -224,7 +224,7 @@ Goal: one service with a complete, well-tested domain and EF Core persistence. I
 
 ### Phase 3 — Docker, health checks, Serilog
 
-- [ ] **3.1 Serilog** — bootstrap logger, request logging, enrichers (correlation id, service name), JSON console output in containers.
+- [x] **3.1 Serilog** — Serilog.AspNetCore 10.0.0: text bootstrap logger for startup failures; the app builds its own logger from the "Serilog" section (`preserveStaticLogger`, so several API hosts can share one test process); one request-log event per request (final status code); `ServiceName` property from configuration; correlation via the W3C TraceId (same as ProblemDetails `traceId`); console format from `LogFormat`: `Json` (rendered CLEF) by default, `Text` in Development.
   *Concept:* structured logging, observability. *Verify:* logs show structured properties.
 - [ ] **3.2 Health checks** — `/health/live` and `/health/ready` (SQL Server check).
   *Concept:* liveness vs readiness. *Verify:* endpoints respond; ready fails when DB is down.

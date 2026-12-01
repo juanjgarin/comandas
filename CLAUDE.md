@@ -102,6 +102,8 @@ dotnet ef migrations add <Name> --project src/Services/Orders/Orders.Infrastruct
 
 # Run an API locally (needs SQL Server running). Migrations + seed are applied on startup.
 #   User Secrets load only in the Development environment.
+#   Logs: readable text in Development, JSON elsewhere; override with $env:LogFormat = "Json" | "Text".
+#   Levels come from the "Serilog" section, e.g. ${env:Serilog__MinimumLevel__Override__Microsoft.EntityFrameworkCore.Database.Command} = "Information" shows EF's SQL.
 $env:ASPNETCORE_ENVIRONMENT = "Development"
 dotnet run --project src/Services/Orders/Orders.API
 
