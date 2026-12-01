@@ -129,6 +129,7 @@ docker build -t comandas/web:dev src/Web/comandas-web   # context = the web fold
 docker compose up -d                             # infra only (D7: .NET services have the "app" profile)
 docker compose --profile app up -d --build --wait  # whole system; --wait returns once every container is healthy (~1 min)
 ./scripts/smoke-test.ps1                         # happy path against the running system (exit code 1 on failure)
+./scripts/walkthrough.ps1                       # waiter -> kitchen -> ready -> notification -> delivered, through the frontend (port 3000)
 docker compose --profile app down                # stop everything (add -v to wipe volumes)
 
 # Frontend (phase 5)
