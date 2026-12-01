@@ -107,7 +107,8 @@ dotnet ef migrations add <Name> --project src/Services/Orders/Orders.Infrastruct
 $env:ASPNETCORE_ENVIRONMENT = "Development"
 dotnet run --project src/Services/Orders/Orders.API
 
-# Docker (from phase 3)
+# Docker (from phase 3). Images build from the repo root; .dockerignore keeps tests, docs and secrets out.
+docker build -f src/Services/Orders/Orders.API/Dockerfile -t comandas/orders-api:dev .
 docker compose up -d sqlserver rabbitmq redis    # infra only (final form decided in D7)
 docker compose up --build                        # whole system
 docker compose down                              # stop (add -v to wipe volumes)
