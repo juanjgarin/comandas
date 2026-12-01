@@ -236,7 +236,7 @@ Goal: one service with a complete, well-tested domain and EF Core persistence. I
   *Concept:* container orchestration, 12-factor config. *Verify:* `docker compose up` → API healthy; infra-only command starts only infra.
 - [x] **3.6 Smoke test in containers** — `scripts/smoke-test.ps1`: waits for `/health/ready`, then menu → create (201) → add item → discount (totals consistent) → confirm → start → ready → deliver, plus an invalid transition (409 ProblemDetails); exit code 1 on the first failure (also checked). Passed against `docker compose --profile app up`.
   *Verify:* order created and confirmed through Docker.
-- [ ] **3.7 Phase 3 wrap-up** — `dotnet test`, `docker compose up`, `docs/phase-3.md`.
+- [x] **3.7 Phase 3 wrap-up** — `dotnet test` (336 passing, 0 warnings), `docker compose --profile app up -d --build` from scratch + smoke test (12 s), `docs/phase-3.md`.
 
 ### Phase 4 — Microservices
 
