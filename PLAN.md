@@ -282,7 +282,7 @@ Goal: one service with a complete, well-tested domain and EF Core persistence. I
   *Verify:* whole system runs with one `docker compose up`.
 - [x] **5.7 End-to-end walkthrough** — done twice, all in containers and through the frontend's own address (nginx, port 3000). By hand in the browser with two tabs: the kitchen tab was "Live" over the nginx WebSocket; the waiter took table 88 (burger + 2 beers, server-applied 2-for-1, total 12.70) and confirmed; the ticket appeared in the kitchen tab by itself and moved To cook → Cooking → Ready with the buttons; the waiter tab went to "Ready at the pass" without reload and was delivered; the worker logged `Email to floor@comandas.example: Table 88: order ready`. Repeatable: `scripts/walkthrough.ps1` (13 checks, waits for each event instead of sleeping, reads the worker's log; exit 1 on failure) passes.
 - [x] **5.8 Final README** — `README.md` (there was none): what the system does, three Mermaid diagrams (services and events, Clean Architecture layers, the order state machine), how to run it (compose, the app on port 3000, smoke test, walkthrough, tests), a table linking each pattern and principle to the file where it lives (every link checked to exist), the decisions pointer and the layout.
-- [ ] **5.9 Phase 5 wrap-up** — `dotnet test`, `docker compose up`, `docs/phase-5.md`.
+- [x] **5.9 Phase 5 wrap-up** — `dotnet test`: 506 passing, 0 warnings; frontend `npm run build` and `npm run lint` clean; `docker compose --profile app up -d --build --wait` from scratch: 9/9 healthy, `smoke-test.ps1` and `walkthrough.ps1` pass. [docs/phase-5.md](docs/phase-5.md) (notes the honest gap: the frontend has no automated tests, only browser and walkthrough verification).
 
 ---
 
