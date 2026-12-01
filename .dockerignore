@@ -13,6 +13,8 @@
 # Build output (the image builds its own)
 **/bin
 **/obj
+**/node_modules
+**/dist
 **/TestResults
 *.binlog
 
