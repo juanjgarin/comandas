@@ -4,6 +4,8 @@
   <ItemGroup>
     <!-- FakeTimeProvider: drives the real DiscountFactory at a chosen time of day. -->
     <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <!-- The real DI container: the pipeline test resolves ISender exactly as the API does. -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
   </ItemGroup>
 
   <ItemGroup>

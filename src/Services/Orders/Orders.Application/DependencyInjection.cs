@@ -1,5 +1,7 @@
 using Comandas.Orders.Application.Common;
+using Comandas.Orders.Application.Common.Behaviors;
 using Comandas.Orders.Domain.Discounts;
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
@@ -14,7 +16,18 @@ public static class DependencyInjection
         // Mediator: registers every IRequestHandler (commands and queries) in this assembly, so a new use case
         // needs no extra line here (Open/Closed). Handlers are transient and receive the request's scoped
         // repositories, read services and Unit of Work.
-        services.AddMediatR(config => config.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly));
+        var assembly = typeof(DependencyInjection).Assembly;
+
+        services.AddMediatR(config =>
+        {
+            config.RegisterServicesFromAssembly(assembly);
+
+            // Pipeline (Decorator): every request goes through validation before reaching its handler.
+            config.AddOpenBehavior(typeof(ValidationBehavior<,>));
+        });
+
+        // Every AbstractValidator<T> in this assembly; the behavior receives the ones for its request type.
+        services.AddValidatorsFromAssembly(assembly);
 
         // Discounts: the clock is a dependency (the real one here, a fake one in tests). TryAdd lets the host
         // provide its own TimeProvider first.

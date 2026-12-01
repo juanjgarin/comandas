@@ -1,7 +1,8 @@
 namespace Comandas.Orders.API.Contracts;
 
 // HTTP request/response bodies: the shape of the API, kept apart from the use cases they feed.
-// Validation of their contents arrives in step 2.9 (FluentValidation); today the domain rejects bad values.
+// Their contents are validated on the command they become (FluentValidation in the MediatR pipeline),
+// not here, so every entry point to a use case gets the same validation.
 
 public sealed record CreateOrderRequest(int TableNumber);
 

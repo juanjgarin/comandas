@@ -212,7 +212,7 @@ Goal: one service with a complete, well-tested domain and EF Core persistence. I
   *Concept:* CQRS, Template Method, Options validation (fail fast). *Verify:* handler tests green.
 - [x] **2.8 Queries** — `GetOrderByIdQuery`, `GetOrdersQuery` (optional filters by table and status, `GET /api/orders?tableNumber=&status=`), `GetMenuQuery`; `OrderReadService` reads with `AsNoTracking` and projects to DTOs in SQL (D5); the application services are gone, every endpoint goes through MediatR.
   *Concept:* CQRS (query side), EF read performance. *Verify:* tests green.
-- [ ] **2.9 Validation pipeline** — FluentValidation validators + `ValidationBehavior<TRequest,TResponse>`.
+- [x] **2.9 Validation pipeline** — FluentValidation 12.2.0 validators for the commands and queries that carry input (`CreateOrder`, `AddOrderItem`, `ChangeOrderLineQuantity`, `ApplyOrderDiscount`, `GetOrders`); limits taken from the domain constants (the domain still enforces them); `ValidationBehavior<TRequest,TResponse>` runs every validator and throws one `ValidationException` with all errors before the handler runs.
   *Concept:* pipeline behaviors as Decorator, SRP. *Verify:* invalid command rejected before reaching handler.
 - [ ] **2.10 Domain event dispatching** — after `SaveChanges`, dispatch collected domain events as MediatR notifications; one sample handler (logs).
   *Concept:* Observer, decoupled side effects. *Verify:* test asserts the handler runs.

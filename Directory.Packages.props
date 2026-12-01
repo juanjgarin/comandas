@@ -21,7 +21,13 @@
     <PackageVersion Include="MediatR" Version="12.5.0" />
   </ItemGroup>
 
-  <!-- HTTP API:.NET generates the OpenAPI document; Swagger UI only displays it (no Swashbuckle generator) -->
+  <!-- Application: input validation (Apache 2.0) -->
+  <ItemGroup>
+    <PackageVersion Include="FluentValidation" Version="12.2.0" />
+    <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+  </ItemGroup>
+
+  <!-- HTTP API: .NET generates the OpenAPI document; Swagger UI only displays it (no Swashbuckle generator) -->
   <ItemGroup>
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
     <PackageVersion Include="Swashbuckle.AspNetCore.SwaggerUI" Version="11.0.1" />
@@ -40,5 +46,7 @@
     <PackageVersion Include="TngTech.ArchUnitNET.xUnitV3" Version="0.13.5" />
     <PackageVersion Include="Testcontainers.MsSql" Version="4.17.0" />
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.11.1" />
+    <!-- The real DI container, to test that the MediatR pipeline is wired as in the API. -->
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
   </ItemGroup>
 </Project>
