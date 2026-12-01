@@ -3,6 +3,7 @@
   <!-- The shared hosting plumbing, tested on its own (the probe against small real HTTP servers). -->
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" /> <!-- TestServer: hosts the endpoints in memory -->
   </ItemGroup>
 
   <ItemGroup>

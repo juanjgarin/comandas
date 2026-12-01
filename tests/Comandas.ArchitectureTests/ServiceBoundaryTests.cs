@@ -11,6 +11,7 @@ public sealed class ServiceBoundaryTests
     private static readonly string[] OrdersAssemblies = ["Orders.Domain", "Orders.Application", "Orders.Infrastructure", "Orders.API"];
     private static readonly string[] MenuAssemblies = ["Menu.Domain", "Menu.Application", "Menu.Infrastructure", "Menu.API"];
     private static readonly string[] KitchenAssemblies = ["Kitchen.Domain", "Kitchen.Application", "Kitchen.Infrastructure", "Kitchen.API"];
+    private static readonly string[] NotificationsAssemblies = ["Notifications.Worker"];
 
     /// <summary>Every assembly of every service, paired with the prefix of each OTHER service.</summary>
     public static TheoryData<string, string> ServicePairs()
@@ -20,6 +21,7 @@ public sealed class ServiceBoundaryTests
             ["Orders."] = OrdersAssemblies,
             ["Menu."] = MenuAssemblies,
             ["Kitchen."] = KitchenAssemblies,
+            ["Notifications."] = NotificationsAssemblies,
         };
 
         var pairs = new TheoryData<string, string>();

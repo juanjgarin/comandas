@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The notifications worker's consumer and retry policy on MassTransit's in-memory harness: no broker, no Docker. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Services\Notifications\Notifications.Worker\Notifications.Worker.csproj" />
+  </ItemGroup>
+
+</Project>

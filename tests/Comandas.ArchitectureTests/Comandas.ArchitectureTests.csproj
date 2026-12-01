@@ -21,6 +21,7 @@
     <ProjectReference Include="..\..\src\Services\Kitchen\Kitchen.Infrastructure\Kitchen.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Services\Kitchen\Kitchen.API\Kitchen.API.csproj" />
     <ProjectReference Include="..\..\src\Gateway\Comandas.Gateway\Comandas.Gateway.csproj" />
+    <ProjectReference Include="..\..\src\Services\Notifications\Notifications.Worker\Notifications.Worker.csproj" />
   </ItemGroup>
 
 </Project>

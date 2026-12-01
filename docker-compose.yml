@@ -148,6 +148,30 @@ services:
       start_period: 60s
     restart: unless-stopped
 
+  notifications-worker:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: src/Services/Notifications/Notifications.Worker/Dockerfile
+    image: comandas/notifications-worker:dev
+    environment:
+      # No database: its only dependency is the broker (and its readiness is the bus connection).
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Username: ${RABBITMQ_USER:-comandas}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD}
+      TZ: ${TZ:-Europe/Madrid}
+    # No published port: nobody calls it; it reacts to OrderReady. The probe runs inside the container.
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "dotnet", "Notifications.Worker.dll", "--health-probe", "/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
   # ---------- Single entry point (step 4.10) ----------
   gateway:
     profiles: [app]

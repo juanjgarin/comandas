@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!--
+    Notifications service (step 5.2): a background worker that consumes OrderReady and tells the floor staff.
+    One project instead of four layers: it has no business rules and no database, so the layers would be empty (YAGNI).
+    Hosted as a minimal web app only to expose /health/live and /health/ready (container probe, same as the APIs).
+  -->
+  <PropertyGroup>
+    <UserSecretsId>comandas-notifications-worker</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MassTransit.RabbitMQ" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Comandas.Contracts\Comandas.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Comandas.ServiceDefaults\Comandas.ServiceDefaults.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Notifications.Tests" />
+  </ItemGroup>
+
+</Project>

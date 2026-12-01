@@ -101,6 +101,7 @@ dotnet user-secrets set "ConnectionStrings:MenuDb" "Server=localhost,1433;Databa
 dotnet user-secrets set "RabbitMq:Password" "<RABBITMQ_PASSWORD from .env>" --project src/Services/Menu/Menu.API
 dotnet user-secrets set "ConnectionStrings:KitchenDb" "Server=localhost,1433;Database=KitchenDb;User Id=sa;Password=<password>;TrustServerCertificate=True" --project src/Services/Kitchen/Kitchen.API
 dotnet user-secrets set "RabbitMq:Password" "<RABBITMQ_PASSWORD from .env>" --project src/Services/Kitchen/Kitchen.API
+dotnet user-secrets set "RabbitMq:Password" "<RABBITMQ_PASSWORD from .env>" --project src/Services/Notifications/Notifications.Worker
 # (The manual "comandas-sqlserver" container of phase 1 is replaced by the compose one; both use port 1433.)
 
 # EF Core migrations (local tool: dotnet tool restore). Creating one needs no database, only a non-empty connection string.
@@ -116,12 +117,14 @@ dotnet run --project src/Services/Orders/Orders.API
 dotnet run --project src/Services/Menu/Menu.API     # port 5103 (Orders: 5102)
 dotnet run --project src/Services/Kitchen/Kitchen.API  # port 5104
 dotnet run --project src/Gateway/Comandas.Gateway        # port 5000: single entry point (/api/menu, /api/orders, /api/kitchen)
+dotnet run --project src/Services/Notifications/Notifications.Worker  # port 5105 (health only); logs an "email" per OrderReady
 
 # Docker (from phase 3). Images build from the repo root; .dockerignore keeps tests, docs and secrets out.
 docker build -f src/Services/Orders/Orders.API/Dockerfile -t comandas/orders-api:dev .
 docker build -f src/Services/Menu/Menu.API/Dockerfile -t comandas/menu-api:dev .
 docker build -f src/Services/Kitchen/Kitchen.API/Dockerfile -t comandas/kitchen-api:dev .
 docker build -f src/Gateway/Comandas.Gateway/Dockerfile -t comandas/gateway:dev .
+docker build -f src/Services/Notifications/Notifications.Worker/Dockerfile -t comandas/notifications-worker:dev .
 docker compose up -d                             # infra only (D7: .NET services have the "app" profile)
 docker compose --profile app up -d --build --wait  # whole system; --wait returns once every container is healthy (~1 min)
 ./scripts/smoke-test.ps1                         # happy path against the running system (exit code 1 on failure)
