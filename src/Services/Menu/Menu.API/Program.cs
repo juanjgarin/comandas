@@ -1,13 +1,11 @@
 using Comandas.Menu.API.ErrorHandling;
-using Comandas.Menu.API.Logging;
 using Comandas.Menu.Application;
 using Comandas.Menu.Application.Common;
 using Comandas.Menu.Infrastructure;
-using Comandas.Menu.Infrastructure.HealthChecks;
 using Comandas.Menu.Infrastructure.Messaging;
 using Comandas.Menu.Infrastructure.Persistence;
 using Comandas.ServiceDefaults;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Comandas.ServiceDefaults.SqlServer;
 using Serilog;
 
 // Same hosting setup as Orders.API (logging, errors, health, resilient migrations), for its own bounded context.
@@ -41,6 +39,7 @@ try
 
     // Redis for the menu cache (step 4.6). Empty = in-process cache, so the API also runs without Redis.
     builder.Services.AddInfrastructure(connectionString, builder.Configuration.GetConnectionString("Redis"));
+    builder.Services.AddHealthChecks().AddSqlServerReadinessCheck<MenuDbContext>(); // readiness: can it reach its database?
 
     // Menu announces its changes (MenuItemCreated, MenuItemPriceChanged, MenuItemRemoved) through RabbitMQ.
     var rabbitMq = builder.Configuration.GetSection(RabbitMqOptions.SectionName).Get<RabbitMqOptions>() ?? new RabbitMqOptions();
@@ -53,7 +52,8 @@ try
 
     var app = builder.Build();
 
-    await app.Services.ApplyMigrationsAsync();
+    await app.Services.MigrateDatabaseAsync<MenuDbContext>();
+    await app.Services.SeedSampleMenuAsync(); // announces every item, so Orders fills its catalog
 
     app.UseStructuredRequestLogging();
     app.UseExceptionHandler();
@@ -67,11 +67,8 @@ try
     }
 
     app.MapControllers();
-    app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
-    app.MapHealthChecks("/health/ready", new HealthCheckOptions
-    {
-        Predicate = check => check.Tags.Contains(HealthCheckTags.Readiness),
-    });
+    // /health/live and /health/ready, the same in every service (Comandas.ServiceDefaults).
+    app.MapDefaultHealthEndpoints();
 
     await app.RunAsync();
 }

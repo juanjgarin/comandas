@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Hosting plumbing for the services that own a SQL Server database (step 4.13): the readiness check and the
+    resilient startup migration, generic over the service's DbContext. Technical only, like Comandas.ServiceDefaults.
+  -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Polly.Core" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Comandas.ServiceDefaults\Comandas.ServiceDefaults.csproj" />
+  </ItemGroup>
+
+</Project>

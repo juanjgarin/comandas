@@ -20,6 +20,7 @@ COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
 COPY src/BuildingBlocks/Comandas.SharedKernel/Comandas.SharedKernel.csproj src/BuildingBlocks/Comandas.SharedKernel/
 COPY src/BuildingBlocks/Comandas.Contracts/Comandas.Contracts.csproj       src/BuildingBlocks/Comandas.Contracts/
 COPY src/BuildingBlocks/Comandas.ServiceDefaults/Comandas.ServiceDefaults.csproj src/BuildingBlocks/Comandas.ServiceDefaults/
+COPY src/BuildingBlocks/Comandas.ServiceDefaults.SqlServer/Comandas.ServiceDefaults.SqlServer.csproj src/BuildingBlocks/Comandas.ServiceDefaults.SqlServer/
 COPY src/Services/Orders/Orders.Domain/Orders.Domain.csproj                 src/Services/Orders/Orders.Domain/
 COPY src/Services/Orders/Orders.Application/Orders.Application.csproj       src/Services/Orders/Orders.Application/
 COPY src/Services/Orders/Orders.Infrastructure/Orders.Infrastructure.csproj src/Services/Orders/Orders.Infrastructure/

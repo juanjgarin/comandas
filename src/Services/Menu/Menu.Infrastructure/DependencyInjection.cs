@@ -1,6 +1,5 @@
 using Comandas.Menu.Application.Abstractions;
 using Comandas.Menu.Infrastructure.Caching;
-using Comandas.Menu.Infrastructure.HealthChecks;
 using Comandas.Menu.Infrastructure.Persistence;
 using Comandas.Menu.Infrastructure.Persistence.Queries;
 using Comandas.Menu.Infrastructure.Persistence.Repositories;
@@ -47,19 +46,12 @@ public static class DependencyInjection
             provider.GetRequiredService<IDistributedCache>(),
             provider.GetRequiredService<ILogger<CachedMenuReadService>>()));
 
-        // Readiness: can the API reach its own database? (Same probe as Orders, with its own connect timeout.)
-        services.AddHealthChecks().AddCheck<SqlServerReadinessCheck>("sqlserver", tags: [HealthCheckTags.Readiness]);
-
         return services;
     }
 
     /// <summary>
-    /// Applies pending migrations on startup, waiting (with retries) for SQL Server, then seeds the sample menu
-    /// (announcing every item, see <see cref="MenuSeeder"/>).
+    /// Seeds the sample menu once the database is migrated, announcing every item (see <see cref="MenuSeeder"/>).
     /// </summary>
-    public static async Task ApplyMigrationsAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
-    {
-        await StartupMigration.RunAsync(services, cancellationToken);
-        await MenuSeeder.SeedAsync(services, cancellationToken);
-    }
+    public static Task SeedSampleMenuAsync(this IServiceProvider services, CancellationToken cancellationToken = default) =>
+        MenuSeeder.SeedAsync(services, cancellationToken);
 }

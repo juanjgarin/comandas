@@ -1,6 +1,6 @@
-namespace Comandas.Menu.Infrastructure.Persistence;
+namespace Comandas.ServiceDefaults.SqlServer;
 
-/// <summary>How long the API waits for its database at startup ("Database" configuration section).</summary>
+/// <summary>How long a service waits for its database at startup ("Database" configuration section).</summary>
 public sealed class DatabaseStartupOptions
 {
     public const string SectionName = "Database";

@@ -17,6 +17,7 @@ Practice/portfolio project: a restaurant order-management system built to learn 
 
 - `src/BuildingBlocks/Comandas.SharedKernel` — base types (`Entity`, `AggregateRoot`, `ValueObject`, `IDomainEvent`, `DomainException`).
 - `src/BuildingBlocks/Comandas.Contracts` — integration events only (records, no behavior).
+- `src/BuildingBlocks/Comandas.ServiceDefaults` (+ `.SqlServer`) — hosting plumbing shared by every executable: logging, health endpoints and probe, readiness check, resilient startup migration. Technical only, no business code.
 - `src/Services/<Service>/<Service>.{Domain,Application,Infrastructure,API}` — one Clean Architecture service per bounded context.
 - `src/Gateway/Comandas.Gateway` — YARP. `src/Web/comandas-web` — React frontend.
 - `tests/<Project>.Tests` (unit, e.g. `Orders.API.Tests` for HTTP adapters), `tests/<Service>.IntegrationTests`, `tests/Comandas.ArchitectureTests`.
@@ -28,9 +29,10 @@ Practice/portfolio project: a restaurant order-management system built to learn 
 | Domain | SharedKernel | Application, Infrastructure, API, EF Core, MediatR, any framework |
 | Application | Domain, SharedKernel, (Contracts) | Infrastructure, API, EF Core provider packages |
 | Infrastructure | Application, Domain, SharedKernel, Contracts | API |
-| API | Application, Infrastructure (composition root only) | — no business logic here |
+| API | Application, Infrastructure, ServiceDefaults (composition root only) | — no business logic here |
+| ServiceDefaults | frameworks only (ASP.NET Core, Serilog, EF Core, Polly) | any service, SharedKernel, Contracts |
 
-- A service never references another service's projects. Services communicate **only through events** defined in `Comandas.Contracts`.
+- A service never references another service's projects. The gateway references no service code either (only ServiceDefaults). Services communicate **only through events** defined in `Comandas.Contracts`.
 - Each service owns its database; no cross-database queries.
 - Domain events (inside a service, in Domain) ≠ integration events (between services, in Contracts). Map one to the other explicitly in Application/Infrastructure. Naming: domain events end in `DomainEvent` (`OrderConfirmedDomainEvent`); integration events do not (`OrderConfirmed`). Both are immutable `record`s, raised only after the state change succeeded.
 

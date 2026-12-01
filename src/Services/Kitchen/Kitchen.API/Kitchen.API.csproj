@@ -9,7 +9,6 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
-    <PackageReference Include="Serilog.AspNetCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -23,7 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Kitchen.Application\Kitchen.Application.csproj" />
     <ProjectReference Include="..\Kitchen.Infrastructure\Kitchen.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\..\BuildingBlocks\Comandas.ServiceDefaults\Comandas.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Comandas.ServiceDefaults.SqlServer\Comandas.ServiceDefaults.SqlServer.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,9 +1,8 @@
-using Comandas.Menu.Infrastructure.Persistence;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
-namespace Comandas.Menu.Infrastructure.HealthChecks;
+namespace Comandas.ServiceDefaults.SqlServer;
 
 /// <summary>
 /// Readiness: can this instance reach its database right now? Opens a connection and runs <c>SELECT 1</c>.
@@ -14,7 +13,8 @@ namespace Comandas.Menu.Infrastructure.HealthChecks;
 /// ~11 s (found in step 3.2). The probe therefore uses the app's connection string with a short connect
 /// timeout of its own: the driver itself gives up in time.
 /// </remarks>
-internal sealed class SqlServerReadinessCheck(MenuDbContext dbContext) : IHealthCheck
+internal sealed class SqlServerReadinessCheck<TContext>(TContext dbContext) : IHealthCheck
+    where TContext : DbContext
 {
     private const int ProbeConnectTimeoutSeconds = 5;
 

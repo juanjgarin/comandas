@@ -1,8 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Hosting plumbing shared by every executable (the three APIs and the gateway), like .NET Aspire's ServiceDefaults.
+    Hosting plumbing shared by every executable (the three APIs and the gateway), like .NET Aspire's ServiceDefaults
+    (step 4.13): structured logging, the health endpoints and the container health probe.
     Technical only: no business rules and no knowledge of any service, so sharing it does not couple the services.
+    Database-specific hosting lives in Comandas.ServiceDefaults.SqlServer, so the gateway does not carry EF Core.
   -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Serilog.AspNetCore" />
+  </ItemGroup>
 
 </Project>

@@ -13,6 +13,9 @@ if (HealthProbe.IsRequested(args))
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Same structured logging as the services (ServiceName "gateway"): one event per forwarded request, with its TraceId.
+builder.AddStructuredLogging();
+
 builder.Services.AddReverseProxy().LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
 // Live = the process answers. Ready = it can forward; the gateway has no dependencies of its own (each service
@@ -21,8 +24,8 @@ builder.Services.AddHealthChecks();
 
 var app = builder.Build();
 
-app.MapHealthChecks("/health/live");
-app.MapHealthChecks("/health/ready");
+app.UseStructuredRequestLogging();
+app.MapDefaultHealthEndpoints();
 app.MapReverseProxy();
 
 await app.RunAsync();

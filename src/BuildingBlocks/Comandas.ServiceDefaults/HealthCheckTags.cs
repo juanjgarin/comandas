@@ -1,4 +1,4 @@
-namespace Comandas.Kitchen.Infrastructure.HealthChecks;
+namespace Comandas.ServiceDefaults;
 
 /// <summary>Tags that group health checks by the question they answer.</summary>
 public static class HealthCheckTags

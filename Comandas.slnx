@@ -2,6 +2,7 @@
   <Folder Name="/src/" />
   <Folder Name="/src/BuildingBlocks/">
     <Project Path="src/BuildingBlocks/Comandas.Contracts/Comandas.Contracts.csproj" />
+    <Project Path="src/BuildingBlocks/Comandas.ServiceDefaults.SqlServer/Comandas.ServiceDefaults.SqlServer.csproj" />
     <Project Path="src/BuildingBlocks/Comandas.ServiceDefaults/Comandas.ServiceDefaults.csproj" />
     <Project Path="src/BuildingBlocks/Comandas.SharedKernel/Comandas.SharedKernel.csproj" />
   </Folder>

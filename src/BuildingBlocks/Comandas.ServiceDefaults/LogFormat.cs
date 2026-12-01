@@ -1,4 +1,4 @@
-namespace Comandas.Menu.API.Logging;
+namespace Comandas.ServiceDefaults;
 
 /// <summary>Console log format, chosen by configuration ("LogFormat"): JSON by default, readable text in Development.</summary>
 internal enum LogFormat

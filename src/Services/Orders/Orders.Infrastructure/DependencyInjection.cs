@@ -1,5 +1,4 @@
 using Comandas.Orders.Application.Abstractions;
-using Comandas.Orders.Infrastructure.HealthChecks;
 using Comandas.Orders.Infrastructure.Persistence;
 using Comandas.Orders.Infrastructure.Persistence.Queries;
 using Comandas.Orders.Infrastructure.Persistence.Repositories;
@@ -28,16 +27,6 @@ public static class DependencyInjection
         // Read side (CQRS): same DbContext and database, different access path (no tracking, projections).
         services.AddScoped<IOrderReadService, OrderReadService>();
 
-        // Readiness: can the API reach its database? (See SqlServerReadinessCheck for why it has its own timeout.)
-        services.AddHealthChecks().AddCheck<SqlServerReadinessCheck>("sqlserver", tags: [HealthCheckTags.Readiness]);
-
         return services;
     }
-
-    /// <summary>
-    /// Applies pending migrations and seeding on startup, waiting (with retries) for SQL Server to accept
-    /// connections. See <see cref="StartupMigration"/>.
-    /// </summary>
-    public static Task ApplyMigrationsAsync(this IServiceProvider services, CancellationToken cancellationToken = default) =>
-        StartupMigration.RunAsync(services, cancellationToken);
 }

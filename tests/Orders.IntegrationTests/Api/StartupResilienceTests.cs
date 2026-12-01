@@ -3,6 +3,7 @@ using System.Net;
 using System.Net.Sockets;
 using Comandas.Orders.Infrastructure;
 using Comandas.Orders.Infrastructure.Persistence;
+using Comandas.ServiceDefaults.SqlServer;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Testcontainers.MsSql;
@@ -58,7 +59,7 @@ public sealed class StartupResilienceTests
         await using var provider = services.BuildServiceProvider();
         var stopwatch = Stopwatch.StartNew();
 
-        var act = () => provider.ApplyMigrationsAsync(Ct);
+        var act = () => provider.MigrateDatabaseAsync<OrdersDbContext>(Ct);
 
         (await act.Should().ThrowAsync<InvalidOperationException>())
             .WithMessage("SQL Server did not become available within 3 s*");

@@ -1,10 +1,14 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Serilog;
 using Serilog.Events;
 using Serilog.Extensions.Hosting;
 using Serilog.Formatting.Compact;
 
-namespace Comandas.Kitchen.API.Logging;
+namespace Comandas.ServiceDefaults;
 
 /// <summary>
 /// Structured logging with Serilog: every log line is an event with named properties (OrderId, StatusCode,
@@ -14,7 +18,7 @@ namespace Comandas.Kitchen.API.Logging;
 /// Every event carries the W3C TraceId of its request (the same "traceId" ProblemDetails returns), so one request
 /// can be followed through the logs and, in phase 4, across services. ServiceName comes from configuration.
 /// </remarks>
-internal static class LoggingSetup
+public static class LoggingSetup
 {
     private const string TextTemplate =
         "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj} <{SourceContext}> {TraceId}{NewLine}{Exception}";

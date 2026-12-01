@@ -7,10 +7,10 @@ using Polly;
 using Polly.Retry;
 using Polly.Timeout;
 
-namespace Comandas.Orders.Infrastructure.Persistence;
+namespace Comandas.ServiceDefaults.SqlServer;
 
 /// <summary>
-/// Applies pending migrations (and then the seeding hooks) on startup, waiting for SQL Server if it is not
+/// Applies pending migrations on startup, waiting for SQL Server if it is not
 /// accepting connections yet. Fine for development and this project; production systems usually apply
 /// migrations in the deployment pipeline instead.
 /// </summary>
@@ -26,10 +26,14 @@ namespace Comandas.Orders.Infrastructure.Persistence;
 /// wrong password, is also retried until the timeout, and then reported with its last error.
 /// </para>
 /// </remarks>
-internal static partial class StartupMigration
+public static partial class StartupMigration
 {
-    public static async Task RunAsync(IServiceProvider services, CancellationToken cancellationToken)
+    /// <summary>Migrates <typeparamref name="TContext"/>'s database, waiting for SQL Server as described above.</summary>
+    public static async Task MigrateDatabaseAsync<TContext>(this IServiceProvider services, CancellationToken cancellationToken = default)
+        where TContext : DbContext
     {
+        ArgumentNullException.ThrowIfNull(services);
+
         var timeout = services.GetRequiredService<IOptions<DatabaseStartupOptions>>().Value.StartupTimeout;
         var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(StartupMigration));
 
@@ -61,7 +65,7 @@ internal static partial class StartupMigration
                 {
                     // A fresh scope (DbContext and connection) per attempt.
                     await using var scope = services.CreateAsyncScope();
-                    var context = scope.ServiceProvider.GetRequiredService<OrdersDbContext>();
+                    var context = scope.ServiceProvider.GetRequiredService<TContext>();
                     await context.Database.MigrateAsync(token);
                 },
                 cancellationToken);

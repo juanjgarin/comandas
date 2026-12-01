@@ -1,13 +1,11 @@
 using Comandas.Orders.API.ErrorHandling;
-using Comandas.Orders.API.Logging;
 using Comandas.Orders.Application;
 using Comandas.Orders.Application.Common;
 using Comandas.Orders.Infrastructure;
-using Comandas.Orders.Infrastructure.HealthChecks;
 using Comandas.Orders.Infrastructure.Messaging;
 using Comandas.Orders.Infrastructure.Persistence;
 using Comandas.ServiceDefaults;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Comandas.ServiceDefaults.SqlServer;
 using Serilog;
 
 // Started as the container health probe (step 4.11)? Answer and exit before building anything.
@@ -41,6 +39,7 @@ try
 
     builder.Services.AddApplication();
     builder.Services.AddInfrastructure(connectionString);
+    builder.Services.AddHealthChecks().AddSqlServerReadinessCheck<OrdersDbContext>(); // readiness: can it reach its database?
 
     // Messaging: integration events to other services through RabbitMQ (password from User Secrets / environment).
     var rabbitMq = builder.Configuration.GetSection(RabbitMqOptions.SectionName).Get<RabbitMqOptions>() ?? new RabbitMqOptions();
@@ -57,7 +56,7 @@ try
     var app = builder.Build();
 
     // Creates/updates the database schema and seeds the sample menu; waits for SQL Server if it is still starting.
-    await app.Services.ApplyMigrationsAsync();
+    await app.Services.MigrateDatabaseAsync<OrdersDbContext>();
 
     // One log event per request; before the exception handler so it sees the final status code.
     app.UseStructuredRequestLogging();
@@ -77,14 +76,8 @@ try
 
     app.MapControllers();
 
-    // Health endpoints for the orchestrator (docker-compose in step 3.5):
-    //   live  -> "is the process alive?"  Runs NO checks: if a dependency is down, restarting the API won't help.
-    //   ready -> "can it serve requests?" Runs the readiness checks (SQL Server). 200 Healthy / 503 Unhealthy.
-    app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
-    app.MapHealthChecks("/health/ready", new HealthCheckOptions
-    {
-        Predicate = check => check.Tags.Contains(HealthCheckTags.Readiness),
-    });
+    // /health/live and /health/ready, the same in every service (Comandas.ServiceDefaults).
+    app.MapDefaultHealthEndpoints();
 
     await app.RunAsync();
 }

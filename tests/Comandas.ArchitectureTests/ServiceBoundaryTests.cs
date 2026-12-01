@@ -60,15 +60,33 @@ public sealed class ServiceBoundaryTests
             "the gateway knows the services only by their network address (configuration)");
     }
 
-    [Fact]
-    public void ServiceDefaults_KnowsNothingAboutTheBusiness()
+    [Theory]
+    [InlineData("Comandas.ServiceDefaults")]
+    [InlineData("Comandas.ServiceDefaults.SqlServer")]
+    public void ServiceDefaults_KnowsNothingAboutTheBusiness(string assemblyName)
     {
         // Shared by every executable, so it must stay technical: sharing business code here would couple the services.
-        References("Comandas.ServiceDefaults").Should().NotContain(
-            name => name.StartsWith("Comandas.", StringComparison.Ordinal)
+        References(assemblyName).Should().NotContain(
+            name => (name.StartsWith("Comandas.", StringComparison.Ordinal) && !name.StartsWith("Comandas.ServiceDefaults", StringComparison.Ordinal))
                 || name.StartsWith("Orders.", StringComparison.Ordinal)
                 || name.StartsWith("Menu.", StringComparison.Ordinal)
                 || name.StartsWith("Kitchen.", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("Orders.Domain")]
+    [InlineData("Orders.Application")]
+    [InlineData("Orders.Infrastructure")]
+    [InlineData("Menu.Domain")]
+    [InlineData("Menu.Application")]
+    [InlineData("Menu.Infrastructure")]
+    [InlineData("Kitchen.Domain")]
+    [InlineData("Kitchen.Application")]
+    [InlineData("Kitchen.Infrastructure")]
+    public void OnlyTheApi_UsesTheHostingDefaults(string assemblyName)
+    {
+        // Hosting (logging, health, startup migration) is composed in the API, the composition root (step 4.13).
+        References(assemblyName).Should().NotContain(name => name.StartsWith("Comandas.ServiceDefaults", StringComparison.Ordinal));
     }
 
     [Fact]

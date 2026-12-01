@@ -1,12 +1,10 @@
 using Comandas.Kitchen.API.ErrorHandling;
-using Comandas.Kitchen.API.Logging;
 using Comandas.Kitchen.Application;
 using Comandas.Kitchen.Infrastructure;
-using Comandas.Kitchen.Infrastructure.HealthChecks;
 using Comandas.Kitchen.Infrastructure.Messaging;
 using Comandas.Kitchen.Infrastructure.Persistence;
 using Comandas.ServiceDefaults;
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Comandas.ServiceDefaults.SqlServer;
 using Serilog;
 
 // Same hosting setup as Orders.API (logging, errors, health, resilient migrations), for its own bounded context.
@@ -38,6 +36,7 @@ try
     builder.Services.AddApplication();
 
     builder.Services.AddInfrastructure(connectionString);
+    builder.Services.AddHealthChecks().AddSqlServerReadinessCheck<KitchenDbContext>(); // readiness: can it reach its database?
 
     // Kitchen consumes OrderConfirmed and announces OrderPreparationStarted / OrderReady through RabbitMQ.
     var rabbitMq = builder.Configuration.GetSection(RabbitMqOptions.SectionName).Get<RabbitMqOptions>() ?? new RabbitMqOptions();
@@ -50,7 +49,7 @@ try
 
     var app = builder.Build();
 
-    await app.Services.ApplyMigrationsAsync();
+    await app.Services.MigrateDatabaseAsync<KitchenDbContext>();
 
     app.UseStructuredRequestLogging();
     app.UseExceptionHandler();
@@ -64,11 +63,8 @@ try
     }
 
     app.MapControllers();
-    app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
-    app.MapHealthChecks("/health/ready", new HealthCheckOptions
-    {
-        Predicate = check => check.Tags.Contains(HealthCheckTags.Readiness),
-    });
+    // /health/live and /health/ready, the same in every service (Comandas.ServiceDefaults).
+    app.MapDefaultHealthEndpoints();
 
     await app.RunAsync();
 }
