@@ -1,4 +1,4 @@
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders;
 using Comandas.SharedKernel.Domain;
 using Comandas.SharedKernel.ValueObjects;
@@ -178,5 +178,5 @@ public sealed class OrderLifecycleTests
         }
     }
 
-    private static Dish NewBurger() => Dish.Create("Burger", Money.Of(10m, "EUR"));
+    private static CatalogItem NewBurger() => TestCatalog.Dish("Burger", Money.Of(10m, "EUR"));
 }

@@ -1,5 +1,8 @@
+using Comandas.Menu.Infrastructure.Messaging;
+using MassTransit;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Testcontainers.MsSql;
 
@@ -32,6 +35,14 @@ public sealed class MenuApiFixture : IAsyncLifetime
         {
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:MenuDb", connectionString);
+
+            // In-memory bus instead of RabbitMQ; the Outbox is re-applied because the harness replaces the scoped
+            // publish endpoint (same reason as in Orders' tests). The probe plays the role of the Orders service.
+            builder.ConfigureTestServices(services => services.AddMassTransitTestHarness(bus =>
+            {
+                bus.AddMenuOutbox();
+                bus.AddConsumer<MenuEventProbe>();
+            }));
         });
     }
 

@@ -1,4 +1,5 @@
 using Comandas.Orders.Application.Abstractions;
+using Comandas.Orders.Infrastructure.Messaging.Consumers;
 using Comandas.Orders.Infrastructure.Persistence;
 using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,7 +15,7 @@ public static class MessagingRegistration
 
         services.AddMassTransit(bus =>
         {
-            bus.AddOrdersOutbox();
+            bus.ConfigureOrdersBus();
 
             bus.UsingRabbitMq((context, rabbit) =>
             {
@@ -24,7 +25,7 @@ public static class MessagingRegistration
                     host.Password(rabbitMq.Password);
                 });
 
-                // One queue per consumer, named by convention (consumers arrive in later steps).
+                // One queue per consumer, named by the endpoint name formatter (see ConfigureOrdersBus).
                 rabbit.ConfigureEndpoints(context);
             });
 
@@ -42,10 +43,40 @@ public static class MessagingRegistration
     }
 
     /// <summary>
-    /// Transactional Outbox (decision D9: MassTransit's EF Core outbox). Publishing inside a request writes an
-    /// OutboxMessage row through the request's <see cref="OrdersDbContext"/> instead of talking to RabbitMQ; the row
-    /// is committed together with the business change, and a background service delivers it to the broker afterwards,
-    /// retrying while the broker is down. Public so the test harness can use exactly the same configuration.
+    /// Everything about the bus except the transport. Public so the test harness uses exactly the same configuration.
+    /// </summary>
+    /// <remarks>
+    /// <list type="bullet">
+    /// <item><b>Outbox</b> (D9, MassTransit's EF Core outbox): publishing inside a request writes an OutboxMessage row
+    /// through the request's <see cref="OrdersDbContext"/>; it is committed with the business change and delivered
+    /// afterwards, retrying while the broker is down.</item>
+    /// <item><b>Consumers</b> of Menu's events keep the local catalog in sync (step 4.5).</item>
+    /// <item><b>Inbox</b>: each consumer runs inside the same EF outbox, which records the ids of processed messages
+    /// (InboxState) and skips a message delivered twice. Idempotent consumers, without writing that code ourselves.</item>
+    /// <item><b>Queue names</b> are prefixed with the service ("orders-menu-item-created"), so every service that
+    /// subscribes to the same event gets its own queue (publish/subscribe), instead of competing for one.</item>
+    /// </list>
+    /// </remarks>
+    public static void ConfigureOrdersBus(this IBusRegistrationConfigurator bus)
+    {
+        ArgumentNullException.ThrowIfNull(bus);
+
+        bus.AddOrdersOutbox();
+
+        bus.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter(prefix: "orders", includeNamespace: false));
+
+        bus.AddConfigureEndpointsCallback((context, _, endpoint) =>
+            endpoint.UseEntityFrameworkOutbox<OrdersDbContext>(context));
+
+        bus.AddConsumer<MenuItemCreatedConsumer>();
+        bus.AddConsumer<MenuItemPriceChangedConsumer>();
+        bus.AddConsumer<MenuItemRemovedConsumer>();
+    }
+
+    /// <summary>
+    /// Only the Outbox (safe to apply again). The test harness re-registers the scoped publish endpoint, so it must
+    /// re-apply this to keep request publishes going through the Outbox; it must NOT re-apply
+    /// <see cref="ConfigureOrdersBus"/>, which would add the Inbox filter a second time.
     /// </summary>
     public static void AddOrdersOutbox(this IBusRegistrationConfigurator bus)
     {

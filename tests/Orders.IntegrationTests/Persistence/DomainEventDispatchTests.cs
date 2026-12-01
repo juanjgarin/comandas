@@ -1,5 +1,5 @@
 using Comandas.Orders.Application.Common;
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders;
 using Comandas.Orders.Domain.Orders.Events;
 using Comandas.Orders.Infrastructure.Persistence;
@@ -44,7 +44,7 @@ public sealed class DomainEventDispatchTests(SqlServerFixture database)
     public async Task SaveChanges_ClearsEvents_SoTheyAreDispatchedOnlyOnce()
     {
         var order = Order.Create(41, "EUR");
-        order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.One);
+        order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.One);
         var dispatcher = new RecordingDomainEventDispatcher();
 
         await using var context = database.CreateContext();
@@ -66,7 +66,7 @@ public sealed class DomainEventDispatchTests(SqlServerFixture database)
     public async Task SaveChanges_WhenTheSaveFails_DispatchesNothingAndKeepsTheEvents()
     {
         var order = Order.Create(42, "EUR");
-        order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.One);
+        order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.One);
         await using (var setup = database.CreateContext())
         {
             new OrderRepository(setup).Add(order);

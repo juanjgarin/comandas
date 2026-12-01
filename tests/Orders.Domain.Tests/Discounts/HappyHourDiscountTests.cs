@@ -1,5 +1,5 @@
 using Comandas.Orders.Domain.Discounts;
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders;
 using Comandas.SharedKernel.Domain;
 using Comandas.SharedKernel.ValueObjects;
@@ -107,8 +107,8 @@ public sealed class HappyHourDiscountTests
     private static DiscountContext ContextWorth27Euros50()
     {
         var order = Order.Create(1, "EUR");
-        order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.Of(2)); // 20.00
-        order.AddItem(Dish.Create("Soda", Money.Of(2.50m, "EUR")), Quantity.Of(3));  //  7.50
+        order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.Of(2)); // 20.00
+        order.AddItem(TestCatalog.Dish("Soda", Money.Of(2.50m, "EUR")), Quantity.Of(3));  //  7.50
         return DiscountContext.For(order);
     }
 }

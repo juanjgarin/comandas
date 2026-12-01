@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Comandas.Orders.Application.Abstractions;
 using Comandas.Orders.Application.Orders;
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders;
 using Comandas.Orders.Infrastructure.Persistence;
 using Comandas.SharedKernel.ValueObjects;
@@ -137,9 +137,9 @@ public sealed class OrdersApiTests(OrdersApiFixture api) : IClassFixture<OrdersA
 
     private async Task<Guid> CreateDishAsync(string name, decimal price)
     {
-        var dish = Dish.Create(name, Money.Of(price, "EUR"));
+        var dish = TestCatalog.Dish(name, Money.Of(price, "EUR"));
         await using var context = api.Database.CreateContext();
-        context.MenuItems.Add(dish);
+        context.CatalogItems.Add(dish);
         await context.SaveChangesAsync(Ct);
         return dish.Id;
     }

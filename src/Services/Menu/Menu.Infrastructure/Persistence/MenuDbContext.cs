@@ -1,4 +1,5 @@
 using Comandas.Menu.Domain.MenuItems;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 
 namespace Comandas.Menu.Infrastructure.Persistence;
@@ -15,5 +16,10 @@ public sealed class MenuDbContext(DbContextOptions<MenuDbContext> options) : DbC
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(MenuDbContext).Assembly);
+
+        // MassTransit's transactional Outbox tables (step 4.5), same as Orders.
+        modelBuilder.AddInboxStateEntity();
+        modelBuilder.AddOutboxMessageEntity();
+        modelBuilder.AddOutboxStateEntity();
     }
 }

@@ -1,6 +1,6 @@
 using System.Globalization;
 using Comandas.Orders.Domain.Discounts;
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders;
 using Comandas.SharedKernel.Domain;
 using Comandas.SharedKernel.ValueObjects;
@@ -116,12 +116,12 @@ public sealed class DiscountFactoryTests
 
         if (burgers > 0)
         {
-            order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.Of(burgers));
+            order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.Of(burgers));
         }
 
         if (eligibleSodas > 0)
         {
-            var soda = Dish.Create("Soda", Money.Of(2.50m, "EUR"));
+            var soda = TestCatalog.Dish("Soda", Money.Of(2.50m, "EUR"));
             soda.EnableTwoForOne();
             order.AddItem(soda, Quantity.Of(eligibleSodas));
         }

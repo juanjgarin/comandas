@@ -22,35 +22,12 @@ namespace Comandas.Orders.Infrastructure.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Comandas.Orders.Domain.Menu.ComboComponent", b =>
+            modelBuilder.Entity("Comandas.Orders.Domain.Catalog.CatalogItem", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
-                    b.Property<Guid>("ComboId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<Guid>("MenuItemId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<int>("Quantity")
-                        .HasColumnType("int");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ComboId");
-
-                    b.HasIndex("MenuItemId");
-
-                    b.ToTable("ComboComponents", (string)null);
-                });
-
-            modelBuilder.Entity("Comandas.Orders.Domain.Menu.MenuItem", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<bool>("IsAvailable")
+                    b.Property<bool>("CanBeOrdered")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsTwoForOneEligible")
@@ -62,6 +39,9 @@ namespace Comandas.Orders.Infrastructure.Persistence.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(20)");
 
+                    b.Property<DateTimeOffset>("LastChangedAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -69,11 +49,7 @@ namespace Comandas.Orders.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("MenuItems", (string)null);
-
-                    b.HasDiscriminator<string>("Kind").HasValue("MenuItem");
-
-                    b.UseTphMappingStrategy();
+                    b.ToTable("CatalogItems", (string)null);
                 });
 
             modelBuilder.Entity("Comandas.Orders.Domain.Orders.Order", b =>
@@ -306,39 +282,36 @@ namespace Comandas.Orders.Infrastructure.Persistence.Migrations
                     b.ToTable("OutboxState");
                 });
 
-            modelBuilder.Entity("Comandas.Orders.Domain.Menu.Combo", b =>
+            modelBuilder.Entity("Comandas.Orders.Domain.Catalog.CatalogItem", b =>
                 {
-                    b.HasBaseType("Comandas.Orders.Domain.Menu.MenuItem");
+                    b.OwnsOne("Comandas.SharedKernel.ValueObjects.Money", "Price", b1 =>
+                        {
+                            b1.Property<Guid>("CatalogItemId")
+                                .HasColumnType("uniqueidentifier");
 
-                    b.Property<decimal>("DiscountPercentage")
-                        .HasPrecision(5, 2)
-                        .HasColumnType("decimal(5,2)");
+                            b1.Property<decimal>("Amount")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("decimal(18,2)")
+                                .HasColumnName("Price");
 
-                    b.HasDiscriminator().HasValue("Combo");
-                });
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(3)
+                                .IsUnicode(false)
+                                .HasColumnType("char(3)")
+                                .HasColumnName("PriceCurrency")
+                                .IsFixedLength();
 
-            modelBuilder.Entity("Comandas.Orders.Domain.Menu.Dish", b =>
-                {
-                    b.HasBaseType("Comandas.Orders.Domain.Menu.MenuItem");
+                            b1.HasKey("CatalogItemId");
 
-                    b.HasDiscriminator().HasValue("Dish");
-                });
+                            b1.ToTable("CatalogItems");
 
-            modelBuilder.Entity("Comandas.Orders.Domain.Menu.ComboComponent", b =>
-                {
-                    b.HasOne("Comandas.Orders.Domain.Menu.Combo", null)
-                        .WithMany("Components")
-                        .HasForeignKey("ComboId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                            b1.WithOwner()
+                                .HasForeignKey("CatalogItemId");
+                        });
+
+                    b.Navigation("Price")
                         .IsRequired();
-
-                    b.HasOne("Comandas.Orders.Domain.Menu.MenuItem", "Item")
-                        .WithMany()
-                        .HasForeignKey("MenuItemId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.Navigation("Item");
                 });
 
             modelBuilder.Entity("Comandas.Orders.Domain.Orders.Order", b =>
@@ -444,46 +417,9 @@ namespace Comandas.Orders.Infrastructure.Persistence.Migrations
                         .HasPrincipalKey("MessageId", "ConsumerId");
                 });
 
-            modelBuilder.Entity("Comandas.Orders.Domain.Menu.Dish", b =>
-                {
-                    b.OwnsOne("Comandas.SharedKernel.ValueObjects.Money", "BasePrice", b1 =>
-                        {
-                            b1.Property<Guid>("DishId")
-                                .HasColumnType("uniqueidentifier");
-
-                            b1.Property<decimal>("Amount")
-                                .HasPrecision(18, 2)
-                                .HasColumnType("decimal(18,2)")
-                                .HasColumnName("BasePrice");
-
-                            b1.Property<string>("Currency")
-                                .IsRequired()
-                                .HasMaxLength(3)
-                                .IsUnicode(false)
-                                .HasColumnType("char(3)")
-                                .HasColumnName("BasePriceCurrency")
-                                .IsFixedLength();
-
-                            b1.HasKey("DishId");
-
-                            b1.ToTable("MenuItems");
-
-                            b1.WithOwner()
-                                .HasForeignKey("DishId");
-                        });
-
-                    b.Navigation("BasePrice")
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("Comandas.Orders.Domain.Orders.Order", b =>
                 {
                     b.Navigation("Lines");
-                });
-
-            modelBuilder.Entity("Comandas.Orders.Domain.Menu.Combo", b =>
-                {
-                    b.Navigation("Components");
                 });
 #pragma warning restore 612, 618
         }

@@ -23,8 +23,10 @@ public sealed class OrdersApiFactory(string connectionString) : WebApplicationFa
         // Not "Development": User Secrets (the developer's own database) must not be loaded in tests.
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:OrdersDb", connectionString);
-        // Same Outbox configuration as the real bus, so tests exercise the Outbox too. Messages now leave through the
-        // Outbox delivery service (polling every second), so the harness waits longer before deciding "nothing more".
+        // The registrations Program.cs made (consumers, Inbox callback) stay in the container and apply to the in-memory
+        // bus. The harness re-registers the scoped publish endpoint, so only the Outbox is applied again; applying the
+        // whole ConfigureOrdersBus again would nest the Inbox filter twice (found in step 4.5).
+        // Messages leave through the Outbox delivery service (polling every second), so the harness waits longer.
         builder.ConfigureTestServices(services => services.AddMassTransitTestHarness(bus =>
         {
             bus.AddOrdersOutbox();

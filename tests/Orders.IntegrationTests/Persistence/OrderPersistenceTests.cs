@@ -1,5 +1,5 @@
 using Comandas.Orders.Domain.Discounts;
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders;
 using Comandas.Orders.Infrastructure.Persistence;
 using Comandas.Orders.Infrastructure.Persistence.Repositories;
@@ -26,8 +26,8 @@ public sealed class OrderPersistenceTests(SqlServerFixture database)
     [Fact]
     public async Task SaveAndLoad_OrderWithLines_RoundTripsAllValues()
     {
-        var burger = Dish.Create("Burger", Money.Of(10m, "EUR"));
-        var soda = Dish.Create("Soda", Money.Of(2.50m, "EUR"));
+        var burger = TestCatalog.Dish("Burger", Money.Of(10m, "EUR"));
+        var soda = TestCatalog.Dish("Soda", Money.Of(2.50m, "EUR"));
         soda.EnableTwoForOne();
         var order = Order.Create(12, "EUR");
         order.AddItem(burger, Quantity.Of(2));
@@ -58,13 +58,13 @@ public sealed class OrderPersistenceTests(SqlServerFixture database)
         // Guards the ValueGeneratedNever() configuration: a new line with a domain-generated Guid must be
         // INSERTed. Without it, EF would assume the line already exists and try an UPDATE that hits 0 rows.
         var order = Order.Create(3, "EUR");
-        order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.One);
+        order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.One);
         await SaveNewAsync(order);
 
         await using (var context = database.CreateContext())
         {
             var tracked = await new OrderRepository(context).GetByIdAsync(order.Id, Ct);
-            tracked!.AddItem(Dish.Create("Fries", Money.Of(3.50m, "EUR")), Quantity.One);
+            tracked!.AddItem(TestCatalog.Dish("Fries", Money.Of(3.50m, "EUR")), Quantity.One);
             await new EfUnitOfWork(context, new RecordingDomainEventDispatcher()).SaveChangesAsync(Ct);
         }
 
@@ -77,7 +77,7 @@ public sealed class OrderPersistenceTests(SqlServerFixture database)
     public async Task StatusTransition_IsPersistedAsText()
     {
         var order = Order.Create(5, "EUR");
-        order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.One);
+        order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.One);
         await SaveNewAsync(order);
 
         await using (var context = database.CreateContext())
@@ -99,7 +99,7 @@ public sealed class OrderPersistenceTests(SqlServerFixture database)
     public async Task RemoveLine_DeletesTheRow()
     {
         var order = Order.Create(8, "EUR");
-        var line = order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.One);
+        var line = order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.One);
         await SaveNewAsync(order);
 
         await using (var context = database.CreateContext())
@@ -128,7 +128,7 @@ public sealed class OrderPersistenceTests(SqlServerFixture database)
     public async Task SaveAndLoad_OrderWithDiscount_RoundTripsTheSnapshot()
     {
         var order = Order.Create(9, "EUR");
-        order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.Of(2));
+        order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.Of(2));
         order.ApplyDiscount(new PercentageDiscount(10m));
         await SaveNewAsync(order);
 
@@ -143,7 +143,7 @@ public sealed class OrderPersistenceTests(SqlServerFixture database)
     public async Task SaveAndLoad_OrderWithoutDiscount_LoadsNullDiscount()
     {
         var order = Order.Create(10, "EUR");
-        order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.One);
+        order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.One);
         await SaveNewAsync(order);
 
         await using var readContext = database.CreateContext();
@@ -157,14 +157,14 @@ public sealed class OrderPersistenceTests(SqlServerFixture database)
     public async Task EditLines_AfterDiscount_ClearsTheDiscountColumns()
     {
         var order = Order.Create(11, "EUR");
-        order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.One);
+        order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.One);
         order.ApplyDiscount(new PercentageDiscount(10m));
         await SaveNewAsync(order);
 
         await using (var context = database.CreateContext())
         {
             var tracked = await new OrderRepository(context).GetByIdAsync(order.Id, Ct);
-            tracked!.AddItem(Dish.Create("Fries", Money.Of(3.50m, "EUR")), Quantity.One);
+            tracked!.AddItem(TestCatalog.Dish("Fries", Money.Of(3.50m, "EUR")), Quantity.One);
             await new EfUnitOfWork(context, new RecordingDomainEventDispatcher()).SaveChangesAsync(Ct);
         }
 

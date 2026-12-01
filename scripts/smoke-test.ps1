@@ -4,16 +4,17 @@
 
 .DESCRIPTION
     Not a replacement for the test suite: a quick end-to-end check that a deployed system starts and its main
-    flow works. Waits for /health/ready, then: menu -> create order -> add item -> apply discount -> confirm ->
+    flow works. Waits for /health/ready, then: menu (Menu service) -> create order -> add item -> discount -> confirm ->
     start preparation -> mark ready -> deliver, checking every response. Exits with code 1 on the first failure.
 
 .EXAMPLE
     docker compose --profile app up -d --build
     ./scripts/smoke-test.ps1
-    ./scripts/smoke-test.ps1 -BaseUrl http://localhost:5102 -TimeoutSeconds 120
+    ./scripts/smoke-test.ps1 -BaseUrl http://localhost:5102 -MenuUrl http://localhost:5103 -TimeoutSeconds 120
 #>
 param(
     [string] $BaseUrl = "http://localhost:5102",
+    [string] $MenuUrl = "http://localhost:5103",
     [int] $TimeoutSeconds = 90
 )
 
@@ -45,8 +46,8 @@ Step "API ready (/health/ready)" {
     }
 }
 
-$menu = Step "menu has orderable items" {
-    $items = @(Invoke-RestMethod "$BaseUrl/api/menu")
+$menu = Step "menu (Menu service) has orderable items" {
+    $items = @(Invoke-RestMethod "$MenuUrl/api/menu")
     Assert ($items.Count -gt 0) "the menu is empty"
     $items
 }
@@ -59,8 +60,19 @@ $orderId = Step "create order (201)" {
 }
 $orderUrl = "$BaseUrl/api/orders/$orderId"
 
-Step "add 2 x '$($dish.name)'" {
-    Invoke-RestMethod "$orderUrl/items" -Method Post -ContentType "application/json" -Body (@{ menuItemId = $dish.id; quantity = 2 } | ConvertTo-Json) | Out-Null
+Step "add 2 x '$($dish.name)' (once Orders' catalog has it)" {
+    # Eventual consistency: Orders learns menu items through Menu's events, a moment after Menu shows them.
+    # Until then Orders answers 404 for the item; retry for a while instead of failing at once.
+    $body = @{ menuItemId = $dish.id; quantity = 2 } | ConvertTo-Json
+    $deadline = (Get-Date).AddSeconds(30)
+    while ($true) {
+        try { Invoke-RestMethod "$orderUrl/items" -Method Post -ContentType "application/json" -Body $body | Out-Null; break }
+        catch {
+            $notYet = $_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 404
+            if (-not $notYet -or (Get-Date) -gt $deadline) { throw }
+            Start-Sleep -Seconds 1
+        }
+    }
 }
 
 Step "apply best discount (manual 10% competes)" {

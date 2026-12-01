@@ -3,7 +3,6 @@ using Comandas.Orders.Infrastructure.HealthChecks;
 using Comandas.Orders.Infrastructure.Persistence;
 using Comandas.Orders.Infrastructure.Persistence.Queries;
 using Comandas.Orders.Infrastructure.Persistence.Repositories;
-using Comandas.Orders.Infrastructure.Persistence.Seeding;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -19,16 +18,11 @@ public static class DependencyInjection
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
-        services.AddDbContext<OrdersDbContext>(options => options
-            .UseSqlServer(connectionString)
-            // EF Core 9+ seeding hooks: run by Migrate() after applying migrations. Both are registered
-            // because EF tooling uses the synchronous one and the app uses the asynchronous one.
-            .UseSeeding((context, _) => MenuSeeder.Seed((OrdersDbContext)context))
-            .UseAsyncSeeding((context, _, cancellationToken) =>
-                MenuSeeder.SeedAsync((OrdersDbContext)context, cancellationToken)));
+        // No seeding: the catalog is filled by Menu's events (step 4.5), not by this service.
+        services.AddDbContext<OrdersDbContext>(options => options.UseSqlServer(connectionString));
 
         services.AddScoped<IOrderRepository, OrderRepository>();
-        services.AddScoped<IMenuItemRepository, MenuItemRepository>();
+        services.AddScoped<ICatalogRepository, CatalogItemRepository>();
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
 
         // Read side (CQRS): same DbContext and database, different access path (no tracking, projections).

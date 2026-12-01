@@ -1,4 +1,4 @@
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -19,7 +19,7 @@ internal sealed class OrderLineConfiguration : IEntityTypeConfiguration<OrderLin
         builder.Property(line => line.MenuItemId);
 
         builder.Property(line => line.ItemName)
-            .HasMaxLength(MenuItem.NameMaxLength);
+            .HasMaxLength(CatalogItem.NameMaxLength);
 
         builder.OwnsOne(line => line.UnitPrice, money => money.MapMoney("UnitPrice"));
         builder.Navigation(line => line.UnitPrice).IsRequired();

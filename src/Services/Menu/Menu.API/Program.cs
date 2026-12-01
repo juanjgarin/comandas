@@ -4,6 +4,7 @@ using Comandas.Menu.Application;
 using Comandas.Menu.Application.Common;
 using Comandas.Menu.Infrastructure;
 using Comandas.Menu.Infrastructure.HealthChecks;
+using Comandas.Menu.Infrastructure.Messaging;
 using Comandas.Menu.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
@@ -29,6 +30,10 @@ try
 
     builder.Services.AddApplication();
     builder.Services.AddInfrastructure(connectionString);
+
+    // Menu announces its changes (MenuItemCreated, MenuItemPriceChanged, MenuItemRemoved) through RabbitMQ.
+    var rabbitMq = builder.Configuration.GetSection(RabbitMqOptions.SectionName).Get<RabbitMqOptions>() ?? new RabbitMqOptions();
+    builder.Services.AddMessaging(rabbitMq);
 
     builder.Services.AddControllers();
     builder.Services.AddOpenApi();

@@ -7,7 +7,7 @@ using Comandas.Orders.Application.Orders.Commands.MarkOrderReady;
 using Comandas.Orders.Application.Orders.Commands.RemoveOrderLine;
 using Comandas.Orders.Application.Orders.Commands.StartOrderPreparation;
 using Comandas.Orders.Application.Tests.Fakes;
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders;
 using Comandas.SharedKernel.Domain;
 using Comandas.SharedKernel.ValueObjects;
@@ -111,7 +111,7 @@ public sealed class OrderCommandHandlerTests
     private Order ExistingOrderWithOneBurger()
     {
         var order = Order.Create(1, "EUR");
-        order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.One);
+        order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.One);
         _orders.Add(order);
         return order;
     }

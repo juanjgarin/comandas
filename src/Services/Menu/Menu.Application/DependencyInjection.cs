@@ -1,6 +1,7 @@
 using Comandas.Menu.Application.Common.Behaviors;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Comandas.Menu.Application;
 
@@ -17,6 +18,9 @@ public static class DependencyInjection
             config.AddOpenBehavior(typeof(ValidationBehavior<,>)); // same validation pipeline as Orders (step 2.9)
         });
         services.AddValidatorsFromAssembly(assembly);
+
+        // Event timestamps (OccurredAt) come from the clock as a dependency (real here, fake in tests).
+        services.TryAddSingleton(TimeProvider.System);
 
         return services;
     }

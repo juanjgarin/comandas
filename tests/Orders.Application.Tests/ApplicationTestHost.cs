@@ -22,7 +22,7 @@ internal sealed class ApplicationTestHost : IAsyncDisposable
         services.AddFakeLogging();
         services.AddSingleton<IOrderRepository>(Orders);
         services.AddSingleton<IUnitOfWork>(UnitOfWork);
-        services.AddSingleton<IMenuItemRepository>(new InMemoryMenuItemRepository());
+        services.AddSingleton<ICatalogRepository>(new InMemoryCatalogRepository());
         services.AddSingleton<IOrderReadService>(new FakeOrderReadService());
         services.AddSingleton<IIntegrationEventPublisher>(Publisher);
         configure?.Invoke(services);

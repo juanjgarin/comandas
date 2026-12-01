@@ -1,7 +1,7 @@
 using Comandas.Orders.Application.Orders.Commands.ApplyOrderDiscount;
 using Comandas.Orders.Application.Tests.Fakes;
 using Comandas.Orders.Domain.Discounts;
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders;
 using Comandas.SharedKernel.Domain;
 using Comandas.SharedKernel.ValueObjects;
@@ -85,7 +85,7 @@ public sealed class ApplyOrderDiscountCommandHandlerTests
     private Order ExistingOrderOf20Euros()
     {
         var order = Order.Create(1, "EUR");
-        order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.Of(2));
+        order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.Of(2));
         _orders.Add(order);
         return order;
     }

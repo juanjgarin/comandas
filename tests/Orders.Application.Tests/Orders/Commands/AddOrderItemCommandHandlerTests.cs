@@ -1,7 +1,7 @@
 using Comandas.Orders.Application.Common;
 using Comandas.Orders.Application.Orders.Commands.AddOrderItem;
 using Comandas.Orders.Application.Tests.Fakes;
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders;
 using Comandas.SharedKernel.Domain;
 using Comandas.SharedKernel.ValueObjects;
@@ -10,14 +10,14 @@ namespace Comandas.Orders.Application.Tests.Orders.Commands;
 
 public sealed class AddOrderItemCommandHandlerTests
 {
-    private readonly Dish _burger = Dish.Create("Burger", Money.Of(10m, "EUR"));
+    private readonly CatalogItem _burger = TestCatalog.Dish("Burger", Money.Of(10m, "EUR"));
     private readonly InMemoryOrderRepository _orders = new();
     private readonly FakeUnitOfWork _unitOfWork = new();
     private readonly AddOrderItemCommandHandler _handler;
 
     public AddOrderItemCommandHandlerTests()
     {
-        _handler = new AddOrderItemCommandHandler(_orders, new InMemoryMenuItemRepository(_burger), _unitOfWork);
+        _handler = new AddOrderItemCommandHandler(_orders, new InMemoryCatalogRepository(_burger), _unitOfWork);
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

@@ -5,7 +5,11 @@ using MediatR;
 
 namespace Comandas.Menu.Application.MenuItems.Commands.CreateCombo;
 
-public sealed class CreateComboCommandHandler(IMenuItemRepository menuItems, IUnitOfWork unitOfWork)
+public sealed class CreateComboCommandHandler(
+    IMenuItemRepository menuItems,
+    IUnitOfWork unitOfWork,
+    IIntegrationEventPublisher publisher,
+    TimeProvider clock)
     : IRequestHandler<CreateComboCommand, Guid>
 {
     public async Task<Guid> Handle(CreateComboCommand request, CancellationToken cancellationToken)
@@ -24,6 +28,7 @@ public sealed class CreateComboCommandHandler(IMenuItemRepository menuItems, IUn
         var combo = Combo.Create(request.Name, request.DiscountPercentage, components);
 
         menuItems.Add(combo);
+        await publisher.PublishAsync(MenuItemEvents.Created(combo, clock.GetUtcNow()), cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return combo.Id;
     }

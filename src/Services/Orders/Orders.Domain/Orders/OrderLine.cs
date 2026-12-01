@@ -1,4 +1,4 @@
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.SharedKernel.Domain;
 using Comandas.SharedKernel.ValueObjects;
 
@@ -11,12 +11,12 @@ namespace Comandas.Orders.Domain.Orders;
 /// </summary>
 public sealed class OrderLine : Entity<Guid>
 {
-    internal OrderLine(MenuItem item, Quantity quantity)
+    internal OrderLine(CatalogItem item, Quantity quantity)
         : base(Guid.CreateVersion7())
     {
         MenuItemId = item.Id;
         ItemName = item.Name;
-        UnitPrice = item.GetPrice();
+        UnitPrice = item.Price;
         IsTwoForOneEligible = item.IsTwoForOneEligible;
         Quantity = quantity;
     }
@@ -29,7 +29,7 @@ public sealed class OrderLine : Entity<Guid>
         Quantity = null!;
     }
 
-    /// <summary>Reference to the menu item by id only: the line does not hold the MenuItem object.</summary>
+    /// <summary>Reference to the menu item by id only (the id Menu gave it): the line keeps its own snapshot.</summary>
     public Guid MenuItemId { get; private set; }
 
     public string ItemName { get; private set; }

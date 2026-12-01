@@ -1,5 +1,5 @@
 using Comandas.Orders.Domain.Discounts;
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders;
 using Comandas.SharedKernel.ValueObjects;
 
@@ -28,12 +28,12 @@ public sealed class TwoForOneDiscountTests
     [Fact]
     public void CalculateDiscount_MixedOrder_CountsEachEligibleLineAtItsOwnPrice()
     {
-        var beer = Dish.Create("Beer", Money.Of(3.20m, "EUR"));
+        var beer = TestCatalog.Dish("Beer", Money.Of(3.20m, "EUR"));
         beer.EnableTwoForOne();
         var order = Order.Create(1, "EUR");
         order.AddItem(EligibleSoda(), Quantity.Of(3));                             // 1 free x 2.50
         order.AddItem(beer, Quantity.Of(2));                                       // 1 free x 3.20
-        order.AddItem(Dish.Create("Coffee", Money.Of(1.80m, "EUR")), Quantity.Of(4)); // not eligible
+        order.AddItem(TestCatalog.Dish("Coffee", Money.Of(1.80m, "EUR")), Quantity.Of(4)); // not eligible
 
         var amount = _twoForOne.CalculateDiscount(DiscountContext.For(order));
 
@@ -44,7 +44,7 @@ public sealed class TwoForOneDiscountTests
     public void CalculateDiscount_NoEligibleLines_ReturnsZero()
     {
         var order = Order.Create(1, "EUR");
-        order.AddItem(Dish.Create("Coffee", Money.Of(1.80m, "EUR")), Quantity.Of(6));
+        order.AddItem(TestCatalog.Dish("Coffee", Money.Of(1.80m, "EUR")), Quantity.Of(6));
 
         _twoForOne.CalculateDiscount(DiscountContext.For(order)).Should().Be(Money.Zero("EUR"));
     }
@@ -52,8 +52,8 @@ public sealed class TwoForOneDiscountTests
     [Fact]
     public void CalculateDiscount_EligibleCombo_UsesTheComboPrice()
     {
-        var combo = Combo.Create(
-            "Snack", 0m, [(Dish.Create("Coffee", Money.Of(2m, "EUR")), Quantity.One), (Dish.Create("Cake", Money.Of(4m, "EUR")), Quantity.One)]);
+        // A combo arrives in the catalog with its price already calculated by Menu (2 + 4).
+        var combo = TestCatalog.Combo("Snack", Money.Of(6m, "EUR"));
         combo.EnableTwoForOne();
         var order = Order.Create(1, "EUR");
         order.AddItem(combo, Quantity.Of(2));
@@ -80,9 +80,9 @@ public sealed class TwoForOneDiscountTests
         _twoForOne.Description.Should().Be("2-for-1 on selected items");
     }
 
-    private static Dish EligibleSoda()
+    private static CatalogItem EligibleSoda()
     {
-        var soda = Dish.Create("Soda", Money.Of(2.50m, "EUR"));
+        var soda = TestCatalog.Dish("Soda", Money.Of(2.50m, "EUR"));
         soda.EnableTwoForOne();
         return soda;
     }

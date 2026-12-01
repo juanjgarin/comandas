@@ -1,4 +1,4 @@
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders;
 using Comandas.Orders.Domain.Orders.Events;
 using Comandas.SharedKernel.Domain;
@@ -99,7 +99,7 @@ public sealed class OrderDomainEventsTests
     public void FullLifecycle_RaisesEventsInOrder()
     {
         var order = Order.Create(Table, "EUR");
-        order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.One);
+        order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.One);
 
         order.Confirm();
         order.StartPreparation();
@@ -144,7 +144,7 @@ public sealed class OrderDomainEventsTests
         var order = Order.Create(Table, "EUR");
         order.ClearDomainEvents();
 
-        var line = order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.One);
+        var line = order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.One);
         order.ChangeLineQuantity(line.Id, Quantity.Of(2));
         order.RemoveLine(line.Id);
 
@@ -155,7 +155,7 @@ public sealed class OrderDomainEventsTests
     private static Order NewOrderWithOneLine()
     {
         var order = Order.Create(Table, "EUR");
-        order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.One);
+        order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.One);
         order.ClearDomainEvents();
         return order;
     }

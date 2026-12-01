@@ -1,5 +1,5 @@
 using Comandas.Orders.Application.Common;
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders;
 using Comandas.Orders.Infrastructure.Persistence;
 using Comandas.Orders.Infrastructure.Persistence.Repositories;
@@ -21,7 +21,7 @@ public sealed class ConcurrencyTests(SqlServerFixture database)
     public async Task ConflictingStatusChanges_SecondSaveThrowsConcurrencyException()
     {
         var order = Order.Create(21, "EUR");
-        order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.One);
+        order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.One);
         await using (var context = database.CreateContext())
         {
             new OrderRepository(context).Add(order);
@@ -86,7 +86,7 @@ public sealed class ConcurrencyTests(SqlServerFixture database)
         orderSeenByA!.Confirm();
         await SaveAsync(contextA);
 
-        orderSeenByB!.AddItem(Dish.Create("Fries", Money.Of(3.50m, "EUR")), Quantity.One);
+        orderSeenByB!.AddItem(TestCatalog.Dish("Fries", Money.Of(3.50m, "EUR")), Quantity.One);
         var act = () => SaveAsync(contextB);
 
         await act.Should().ThrowAsync<ConcurrencyConflictException>();
@@ -131,7 +131,7 @@ public sealed class ConcurrencyTests(SqlServerFixture database)
     private async Task<(Guid OrderId, Guid LineId)> SaveOrderWithOneLineAsync(int tableNumber)
     {
         var order = Order.Create(tableNumber, "EUR");
-        var line = order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.One);
+        var line = order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.One);
         await using var context = database.CreateContext();
         new OrderRepository(context).Add(order);
         await SaveAsync(context);

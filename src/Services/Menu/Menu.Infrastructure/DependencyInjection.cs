@@ -15,11 +15,7 @@ public static class DependencyInjection
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
-        services.AddDbContext<MenuDbContext>(options => options
-            .UseSqlServer(connectionString)
-            // Seeding hooks, run by Migrate() after applying migrations (sync for EF tooling, async for the app).
-            .UseSeeding((context, _) => MenuSeeder.Seed((MenuDbContext)context))
-            .UseAsyncSeeding((context, _, cancellationToken) => MenuSeeder.SeedAsync((MenuDbContext)context, cancellationToken)));
+        services.AddDbContext<MenuDbContext>(options => options.UseSqlServer(connectionString));
 
         services.AddScoped<IMenuItemRepository, MenuItemRepository>();
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
@@ -30,7 +26,13 @@ public static class DependencyInjection
         return services;
     }
 
-    /// <summary>Applies pending migrations and seeding on startup, waiting (with retries) for SQL Server.</summary>
-    public static Task ApplyMigrationsAsync(this IServiceProvider services, CancellationToken cancellationToken = default) =>
-        StartupMigration.RunAsync(services, cancellationToken);
+    /// <summary>
+    /// Applies pending migrations on startup, waiting (with retries) for SQL Server, then seeds the sample menu
+    /// (announcing every item, see <see cref="MenuSeeder"/>).
+    /// </summary>
+    public static async Task ApplyMigrationsAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
+    {
+        await StartupMigration.RunAsync(services, cancellationToken);
+        await MenuSeeder.SeedAsync(services, cancellationToken);
+    }
 }

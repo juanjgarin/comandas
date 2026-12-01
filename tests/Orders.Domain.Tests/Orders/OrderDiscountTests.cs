@@ -1,5 +1,5 @@
 using Comandas.Orders.Domain.Discounts;
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders;
 using Comandas.SharedKernel.Domain;
 using Comandas.SharedKernel.ValueObjects;
@@ -10,7 +10,7 @@ namespace Comandas.Orders.Domain.Tests.Orders;
 /// <summary>The order stores the discount as a snapshot and keeps Total = Subtotal - Discount consistent.</summary>
 public sealed class OrderDiscountTests
 {
-    private readonly Dish _burger = Dish.Create("Burger", Money.Of(10m, "EUR"));
+    private readonly CatalogItem _burger = TestCatalog.Dish("Burger", Money.Of(10m, "EUR"));
 
     [Fact]
     public void Total_WithoutDiscount_EqualsSubtotal()
@@ -154,7 +154,7 @@ public sealed class OrderDiscountTests
     public void RemoveLine_AfterDiscount_ClearsTheDiscount()
     {
         // The case that motivates the rule: the 2-for-1 pair is gone, so the old amount would be a wrong bill.
-        var soda = Dish.Create("Soda", Money.Of(2.50m, "EUR"));
+        var soda = TestCatalog.Dish("Soda", Money.Of(2.50m, "EUR"));
         soda.EnableTwoForOne();
         var order = OrderWithBurgers(1);
         var sodas = order.AddItem(soda, Quantity.Of(2));

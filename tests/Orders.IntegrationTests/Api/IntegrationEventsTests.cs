@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Comandas.Contracts.Orders;
 using Comandas.Orders.Application.Abstractions;
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Infrastructure.Persistence;
 using Comandas.SharedKernel.ValueObjects;
 using MassTransit.Testing;
@@ -25,10 +25,10 @@ public sealed class IntegrationEventsTests(OrdersApiFixture api) : IClassFixture
     {
         var harness = api.Factory.Services.GetTestHarness();
         var client = api.Factory.CreateClient();
-        var dish = Dish.Create("Event burger", Money.Of(10m, "EUR"));
+        var dish = TestCatalog.Dish("Event burger", Money.Of(10m, "EUR"));
         await using (var context = api.Database.CreateContext())
         {
-            context.MenuItems.Add(dish);
+            context.CatalogItems.Add(dish);
             await context.SaveChangesAsync(Ct);
         }
 
@@ -51,10 +51,10 @@ public sealed class IntegrationEventsTests(OrdersApiFixture api) : IClassFixture
     {
         // Outbox atomicity: the message is written to the Outbox BEFORE the save, in the same transaction. Here the save
         // fails (another waiter confirmed the order in between: 409), so the message must vanish with the change.
-        var dish = Dish.Create("Atomic burger", Money.Of(10m, "EUR"));
+        var dish = TestCatalog.Dish("Atomic burger", Money.Of(10m, "EUR"));
         await using (var context = api.Database.CreateContext())
         {
-            context.MenuItems.Add(dish);
+            context.CatalogItems.Add(dish);
             await context.SaveChangesAsync(Ct);
         }
 

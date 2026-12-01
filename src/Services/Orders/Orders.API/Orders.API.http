@@ -3,10 +3,11 @@
 ### Named requests (# @name) let later requests reuse ids from earlier responses.
 
 @baseUrl = http://localhost:5102
+@menuUrl = http://localhost:5103
 
-### 1. The menu (dishes and combos with calculated prices)
+### 1. The menu, from the Menu service (Orders sells what Menu announced: its local catalog, step 4.5)
 # @name menu
-GET {{baseUrl}}/api/menu
+GET {{menuUrl}}/api/menu
 
 ### 2. Open an order for table 12
 # @name createOrder

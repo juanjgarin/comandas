@@ -1,4 +1,4 @@
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders;
 using Comandas.Orders.Infrastructure.Persistence.Configurations;
 using MassTransit;
@@ -14,7 +14,8 @@ public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options) :
 {
     public DbSet<Order> Orders => Set<Order>();
 
-    public DbSet<MenuItem> MenuItems => Set<MenuItem>();
+    /// <summary>Local, read-only copy of the menu, kept in sync by Menu's events (step 4.5).</summary>
+    public DbSet<CatalogItem> CatalogItems => Set<CatalogItem>();
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {

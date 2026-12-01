@@ -1,5 +1,5 @@
 using Comandas.Orders.Domain.Discounts;
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders.Events;
 using Comandas.Orders.Domain.Orders.States;
 using Comandas.SharedKernel.Domain;
@@ -73,7 +73,7 @@ public sealed class Order : AggregateRoot<Guid>
     /// Adds an item to the order. If the same item with the same price is already there, its quantity grows
     /// instead of creating a second line.
     /// </summary>
-    public OrderLine AddItem(MenuItem item, Quantity quantity)
+    public OrderLine AddItem(CatalogItem item, Quantity quantity)
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(quantity);
@@ -84,7 +84,7 @@ public sealed class Order : AggregateRoot<Guid>
             throw new DomainException($"'{item.Name}' cannot be ordered right now.");
         }
 
-        var price = item.GetPrice();
+        var price = item.Price;
         if (price.Currency != Currency)
         {
             throw new DomainException($"'{item.Name}' is priced in {price.Currency} but the order uses {Currency}.");

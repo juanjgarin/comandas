@@ -1,6 +1,9 @@
+using Comandas.Menu.Application.Abstractions;
+using Comandas.Menu.Application.MenuItems;
 using Comandas.Menu.Domain.MenuItems;
 using Comandas.SharedKernel.ValueObjects;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Comandas.Menu.Infrastructure.Persistence.Seeding;
 
@@ -9,30 +12,35 @@ namespace Comandas.Menu.Infrastructure.Persistence.Seeding;
 /// goes through exactly the same rules as real data, unlike EF's HasData, which writes raw rows.
 /// Idempotent: does nothing if the menu already has items.
 /// </summary>
+/// <remarks>
+/// Seeding also ANNOUNCES each item (MenuItemCreated through the Outbox, in the same transaction), like any item
+/// created through the API: otherwise the Orders service's catalog would never learn about the sample menu (step 4.5).
+/// That is why it runs as a startup step with the app's services, not as an EF seeding hook.
+/// </remarks>
 internal static class MenuSeeder
 {
     // Must match the "Menu:Currency" setting (default EUR) and the Orders service's currency.
     private const string Currency = "EUR";
 
-    public static void Seed(MenuDbContext context)
+    public static async Task SeedAsync(IServiceProvider services, CancellationToken cancellationToken)
     {
-        if (context.MenuItems.Any())
-        {
-            return;
-        }
-
-        context.MenuItems.AddRange(BuildMenu());
-        context.SaveChanges();
-    }
-
-    public static async Task SeedAsync(MenuDbContext context, CancellationToken cancellationToken)
-    {
+        await using var scope = services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<MenuDbContext>();
         if (await context.MenuItems.AnyAsync(cancellationToken))
         {
             return;
         }
 
-        context.MenuItems.AddRange(BuildMenu());
+        var publisher = scope.ServiceProvider.GetRequiredService<IIntegrationEventPublisher>();
+        var now = scope.ServiceProvider.GetRequiredService<TimeProvider>().GetUtcNow();
+        var menu = BuildMenu();
+
+        context.MenuItems.AddRange(menu);
+        foreach (var item in menu)
+        {
+            await publisher.PublishAsync(MenuItemEvents.Created(item, now), cancellationToken);
+        }
+
         await context.SaveChangesAsync(cancellationToken);
     }
 

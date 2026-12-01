@@ -1,3 +1,4 @@
+using Comandas.Contracts.Menu;
 using Comandas.Menu.Application.Abstractions;
 using Comandas.Menu.Application.Common;
 using Comandas.SharedKernel.Domain;
@@ -5,7 +6,11 @@ using MediatR;
 
 namespace Comandas.Menu.Application.MenuItems.Commands.RemoveMenuItem;
 
-public sealed class RemoveMenuItemCommandHandler(IMenuItemRepository menuItems, IUnitOfWork unitOfWork)
+public sealed class RemoveMenuItemCommandHandler(
+    IMenuItemRepository menuItems,
+    IUnitOfWork unitOfWork,
+    IIntegrationEventPublisher publisher,
+    TimeProvider clock)
     : IRequestHandler<RemoveMenuItemCommand>
 {
     public async Task Handle(RemoveMenuItemCommand request, CancellationToken cancellationToken)
@@ -24,6 +29,7 @@ public sealed class RemoveMenuItemCommandHandler(IMenuItemRepository menuItems, 
         }
 
         menuItems.Remove(item);
+        await publisher.PublishAsync(new MenuItemRemoved(item.Id, clock.GetUtcNow()), cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }
 }

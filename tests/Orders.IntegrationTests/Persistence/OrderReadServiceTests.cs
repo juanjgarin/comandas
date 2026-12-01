@@ -1,5 +1,5 @@
 using Comandas.Orders.Domain.Discounts;
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders;
 using Comandas.Orders.Infrastructure.Persistence;
 using Comandas.Orders.Infrastructure.Persistence.Queries;
@@ -23,10 +23,10 @@ public sealed class OrderReadServiceTests(SqlServerFixture database)
     [Fact]
     public async Task GetById_OrderWithLinesAndDiscount_MatchesWhatTheDomainCalculates()
     {
-        var soda = Dish.Create("Soda", Money.Of(2.50m, "EUR"));
+        var soda = TestCatalog.Dish("Soda", Money.Of(2.50m, "EUR"));
         soda.EnableTwoForOne();
         var order = Order.Create(700, "EUR");
-        order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.Of(2));
+        order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.Of(2));
         order.AddItem(soda, Quantity.Of(3));
         order.ApplyDiscount(new PercentageDiscount(10m));
         await SaveNewAsync(order);
@@ -80,7 +80,7 @@ public sealed class OrderReadServiceTests(SqlServerFixture database)
     public async Task Reads_DoNotTrackAnything()
     {
         var order = Order.Create(702, "EUR");
-        order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.One);
+        order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.One);
         await SaveNewAsync(order);
 
         await using var context = database.CreateContext();
@@ -132,7 +132,7 @@ public sealed class OrderReadServiceTests(SqlServerFixture database)
     private async Task<Guid> SaveOrderAsync(int tableNumber, bool confirm)
     {
         var order = Order.Create(tableNumber, "EUR");
-        order.AddItem(Dish.Create("Burger", Money.Of(10m, "EUR")), Quantity.One);
+        order.AddItem(TestCatalog.Dish("Burger", Money.Of(10m, "EUR")), Quantity.One);
         if (confirm)
         {
             order.Confirm();

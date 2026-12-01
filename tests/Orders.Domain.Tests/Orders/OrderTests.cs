@@ -1,4 +1,4 @@
-using Comandas.Orders.Domain.Menu;
+using Comandas.Orders.Domain.Catalog;
 using Comandas.Orders.Domain.Orders;
 using Comandas.SharedKernel.Domain;
 using Comandas.SharedKernel.ValueObjects;
@@ -7,8 +7,8 @@ namespace Comandas.Orders.Domain.Tests.Orders;
 
 public sealed class OrderTests
 {
-    private readonly Dish _burger = Dish.Create("Burger", Money.Of(10m, "EUR"));
-    private readonly Dish _drink = Dish.Create("Drink", Money.Of(2.50m, "EUR"));
+    private readonly CatalogItem _burger = TestCatalog.Dish("Burger", Money.Of(10m, "EUR"));
+    private readonly CatalogItem _drink = TestCatalog.Dish("Drink", Money.Of(2.50m, "EUR"));
 
     [Fact]
     public void Create_WithValidTableAndCurrency_CreatesEmptyOrder()
@@ -57,14 +57,15 @@ public sealed class OrderTests
     }
 
     [Fact]
-    public void AddItem_Combo_UsesTheComboCalculatedPrice()
+    public void AddItem_Combo_UsesThePriceMenuCalculated()
     {
-        var combo = Combo.Create("Burger menu", 10m, [(_burger, Quantity.One), (_drink, Quantity.One)]);
+        // Menu calculates the combo price (Composite) and publishes it; Orders just sells the catalog item.
+        var combo = TestCatalog.Combo("Burger menu", Money.Of(11.25m, "EUR"));
         var order = Order.Create(1, "EUR");
 
         var line = order.AddItem(combo, Quantity.One);
 
-        // (10.00 + 2.50) - 10% = 11.25: the order does not care that it is a combo (polymorphism)
+        // The order does not care that it is a combo: a catalog item is a catalog item.
         line.UnitPrice.Should().Be(Money.Of(11.25m, "EUR"));
     }
 
@@ -146,7 +147,7 @@ public sealed class OrderTests
     public void AddItem_ItemInDifferentCurrency_ThrowsDomainException()
     {
         var order = Order.Create(1, "EUR");
-        var dollarSoda = Dish.Create("Soda", Money.Of(2m, "USD"));
+        var dollarSoda = TestCatalog.Dish("Soda", Money.Of(2m, "USD"));
 
         var act = () => order.AddItem(dollarSoda, Quantity.One);
 

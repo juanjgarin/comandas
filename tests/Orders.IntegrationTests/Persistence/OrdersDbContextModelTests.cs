@@ -14,17 +14,18 @@ public sealed class OrdersDbContextModelTests
     [Theory]
     [InlineData("[Orders]")]
     [InlineData("[OrderLines]")]
-    [InlineData("[MenuItems]")]
-    [InlineData("[ComboComponents]")]
+    [InlineData("[CatalogItems]")]
+    [InlineData("[OutboxMessage]")]
     public void Model_CreatesExpectedTables(string table)
     {
         CreateScript.Should().Contain($"CREATE TABLE {table}");
     }
 
     [Fact]
-    public void Model_MapsMenuHierarchyAsTphWithDiscriminator()
+    public void Model_HasOnlyTheCatalogCopy_NotTheMenuModel()
     {
-        CreateScript.Should().NotContain("CREATE TABLE [Dishes]").And.NotContain("CREATE TABLE [Combos]");
+        // Step 4.5: the menu (dishes, combos) belongs to the Menu service; Orders keeps a flat, read-only copy.
+        CreateScript.Should().NotContain("CREATE TABLE [MenuItems]").And.NotContain("CREATE TABLE [ComboComponents]");
         CreateScript.Should().Contain("[Kind] varchar(20) NOT NULL");
     }
 
@@ -33,7 +34,7 @@ public sealed class OrdersDbContextModelTests
     {
         CreateScript.Should().Contain("[UnitPrice] decimal(18,2) NOT NULL");
         CreateScript.Should().Contain("[UnitPriceCurrency] char(3) NOT NULL");
-        CreateScript.Should().Contain("[BasePrice] decimal(18,2) NULL", "TPH: combo rows have no base price");
+        CreateScript.Should().Contain("[Price] decimal(18,2) NOT NULL", "catalog prices, already calculated by Menu");
     }
 
     [Fact]
@@ -45,7 +46,6 @@ public sealed class OrdersDbContextModelTests
 
     [Theory]
     [InlineData("[OrderId] uniqueidentifier NOT NULL")]
-    [InlineData("[ComboId] uniqueidentifier NOT NULL")]
     public void Model_ChildRowsCannotBeOrphans(string requiredForeignKey)
     {
         CreateScript.Should().Contain(requiredForeignKey);
