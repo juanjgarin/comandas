@@ -127,3 +127,16 @@ button.primary { background: var(--accent); border-color: var(--accent); color: 
 button.danger { color: var(--danger); }
 .muted { color: var(--muted); }
 .error { color: var(--danger); }
+
+/* ---------- Kitchen board (step 5.5) ---------- */
+.board-head { display: flex; align-items: center; justify-content: space-between; }
+.live { font-size: 0.85rem; padding: 0.1rem 0.6rem; border-radius: 999px; border: 1px solid var(--line); }
+.live-live { color: var(--accent); border-color: var(--accent); }
+.live-reconnecting, .live-connecting { color: var(--warn); }
+.live-offline { color: var(--danger); }
+.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 800px) { .board { grid-template-columns: 1fr; } }
+.column { background: var(--page); border: 1px solid var(--line); border-radius: 8px; padding: 0.75rem; min-height: 8rem; }
+.column h2 { font-size: 1rem; margin: 0 0 0.5rem; }
+.ticket { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0.75rem; margin-bottom: 0.75rem; }
+.ticket ul { margin: 0.25rem 0 0.5rem; padding-left: 1.1rem; }
