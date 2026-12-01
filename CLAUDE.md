@@ -111,6 +111,7 @@ dotnet run --project src/Services/Orders/Orders.API
 docker build -f src/Services/Orders/Orders.API/Dockerfile -t comandas/orders-api:dev .
 docker compose up -d                             # infra only (D7: .NET services have the "app" profile)
 docker compose --profile app up -d --build       # whole system
+./scripts/smoke-test.ps1                         # happy path against the running system (exit code 1 on failure)
 docker compose --profile app down                # stop everything (add -v to wipe volumes)
 
 # Frontend (phase 5)

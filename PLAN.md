@@ -234,7 +234,7 @@ Goal: one service with a complete, well-tested domain and EF Core persistence. I
   *Concept:* multi-stage builds, layer caching, small images. *Verify:* `docker build` succeeds; image size noted.
 - [x] **3.5 docker-compose** — `docker-compose.yml`: `sqlserver` (healthcheck with a real `SELECT 1` via sqlcmd, named volume, port from `.env`) and `orders-api` (profile `app`, `depends_on: service_healthy`, connection string and `TZ` from `.env`, `restart: unless-stopped`). `.env.example` committed, `.env` git-ignored. `.gitattributes` keeps Dockerfile/compose/sh files LF. Verified: infra-only start (healthy in 13 s), `dotnet run` on the host against it, whole system ready, and TZ proven (same order gets happy hour with `Europe/Madrid`, none with UTC). The phase-1 manual SQL container is replaced (stopped, not deleted).
   *Concept:* container orchestration, 12-factor config. *Verify:* `docker compose up` → API healthy; infra-only command starts only infra.
-- [ ] **3.6 Smoke test in containers** — run the `.http` happy path against the containerized API.
+- [x] **3.6 Smoke test in containers** — `scripts/smoke-test.ps1`: waits for `/health/ready`, then menu → create (201) → add item → discount (totals consistent) → confirm → start → ready → deliver, plus an invalid transition (409 ProblemDetails); exit code 1 on the first failure (also checked). Passed against `docker compose --profile app up`.
   *Verify:* order created and confirmed through Docker.
 - [ ] **3.7 Phase 3 wrap-up** — `dotnet test`, `docker compose up`, `docs/phase-3.md`.
 
