@@ -33,6 +33,20 @@ public sealed class StructuredLoggingTests(OrdersApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task HealthyHealthChecks_AreNotLogged()
+    {
+        var client = CreateClient();
+
+        await client.GetAsync("/health/live", Ct);
+        await client.GetAsync("/api/menu", Ct);
+
+        // Requests are logged in order: once the menu request is logged, the health request would be there too.
+        await _sink.WaitForAsync(IsRequestLogFor("GET", "/api/menu"), Ct);
+        _sink.Events.Where(IsRequestLogFor("GET", "/health/live")).Should().BeEmpty(
+            "the orchestrator polls it every few seconds; a healthy answer is noise");
+    }
+
+    [Fact]
     public async Task EventsOfOneRequest_ShareTheTraceIdReturnedInProblemDetails()
     {
         var client = CreateClient();

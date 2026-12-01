@@ -226,7 +226,7 @@ Goal: one service with a complete, well-tested domain and EF Core persistence. I
 
 - [x] **3.1 Serilog** — Serilog.AspNetCore 10.0.0: text bootstrap logger for startup failures; the app builds its own logger from the "Serilog" section (`preserveStaticLogger`, so several API hosts can share one test process); one request-log event per request (final status code); `ServiceName` property from configuration; correlation via the W3C TraceId (same as ProblemDetails `traceId`); console format from `LogFormat`: `Json` (rendered CLEF) by default, `Text` in Development.
   *Concept:* structured logging, observability. *Verify:* logs show structured properties.
-- [ ] **3.2 Health checks** — `/health/live` and `/health/ready` (SQL Server check).
+- [x] **3.2 Health checks** — `/health/live` runs no checks (a DB outage must not trigger restarts); `/health/ready` runs the readiness-tagged `SqlServerReadinessCheck` (`SELECT 1` with its own 5 s connect timeout: cancelling a health check does not abort a SQL connect, found live). Healthy probes are kept out of the request log (Verbose), unhealthy ones logged as warnings. Test stops a dedicated SQL Server container: ready 200 → 503 within the deadline, live stays 200 (mutation-checked).
   *Concept:* liveness vs readiness. *Verify:* endpoints respond; ready fails when DB is down.
 - [ ] **3.3 Resilient startup migration** — wait/retry until SQL Server accepts connections.
   *Concept:* resilience in distributed startup. *Verify:* API survives starting before the DB.

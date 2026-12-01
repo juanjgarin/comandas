@@ -3,6 +3,8 @@ using Comandas.Orders.API.Logging;
 using Comandas.Orders.Application;
 using Comandas.Orders.Application.Common;
 using Comandas.Orders.Infrastructure;
+using Comandas.Orders.Infrastructure.HealthChecks;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 
 // Logging starts before anything else, so a failure while starting up is logged too.
@@ -42,10 +44,8 @@ try
     // Creates/updates the database schema and seeds the sample menu.
     await app.Services.ApplyMigrationsAsync();
 
-    // One summary event per request (method, path, status, elapsed ms) instead of ASP.NET's many lines.
-    // Placed before the exception handler, so it logs the FINAL status code (e.g. 409, not the exception).
-    // The app's logger is passed explicitly: by default the middleware writes to the static bootstrap logger.
-    app.UseSerilogRequestLogging(options => options.Logger = app.Services.GetRequiredService<Serilog.ILogger>());
+    // One log event per request; before the exception handler so it sees the final status code.
+    app.UseStructuredRequestLogging();
 
     // Catches exceptions from everything after it.
     app.UseExceptionHandler();
@@ -61,6 +61,15 @@ try
     }
 
     app.MapControllers();
+
+    // Health endpoints for the orchestrator (docker-compose in step 3.5):
+    //   live  -> "is the process alive?"  Runs NO checks: if a dependency is down, restarting the API won't help.
+    //   ready -> "can it serve requests?" Runs the readiness checks (SQL Server). 200 Healthy / 503 Unhealthy.
+    app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+    app.MapHealthChecks("/health/ready", new HealthCheckOptions
+    {
+        Predicate = check => check.Tags.Contains(HealthCheckTags.Readiness),
+    });
 
     await app.RunAsync();
 }

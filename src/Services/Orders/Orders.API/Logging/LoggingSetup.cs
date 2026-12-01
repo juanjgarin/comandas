@@ -1,5 +1,6 @@
 using System.Globalization;
 using Serilog;
+using Serilog.Events;
 using Serilog.Extensions.Hosting;
 using Serilog.Formatting.Compact;
 
@@ -58,5 +59,39 @@ internal static class LoggingSetup
         preserveStaticLogger: true);
 
         return builder;
+    }
+
+    /// <summary>
+    /// One summary event per request (method, path, status, elapsed ms) instead of ASP.NET's many lines.
+    /// Must run before the exception handler, so it logs the FINAL status code (e.g. 409, not the exception).
+    /// </summary>
+    public static WebApplication UseStructuredRequestLogging(this WebApplication app)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+
+        app.UseSerilogRequestLogging(options =>
+        {
+            // The app's logger, explicitly: by default the middleware writes to the static bootstrap logger.
+            options.Logger = app.Services.GetRequiredService<Serilog.ILogger>();
+            options.GetLevel = GetRequestLevel;
+        });
+
+        return app;
+    }
+
+    // Orchestrators call the health endpoints every few seconds: a healthy answer is noise (Verbose, below the
+    // configured minimum); an unhealthy one is worth a warning. Everything else keeps Serilog's default levels.
+    private static LogEventLevel GetRequestLevel(HttpContext httpContext, double elapsedMilliseconds, Exception? exception)
+    {
+        var status = httpContext.Response.StatusCode;
+
+        if (httpContext.Request.Path.StartsWithSegments("/health", StringComparison.OrdinalIgnoreCase))
+        {
+            return status < StatusCodes.Status400BadRequest ? LogEventLevel.Verbose : LogEventLevel.Warning;
+        }
+
+        return exception is not null || status >= StatusCodes.Status500InternalServerError
+            ? LogEventLevel.Error
+            : LogEventLevel.Information;
     }
 }
