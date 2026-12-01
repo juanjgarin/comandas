@@ -55,6 +55,11 @@
     <PackageVersion Include="Polly.Core" Version="8.9.1" />
   </ItemGroup>
 
+  <!-- Messaging: MassTransit over RabbitMQ. Pinned to 8.x, the last Apache 2.0 line (D1): do not upgrade to 9+ -->
+  <ItemGroup>
+    <PackageVersion Include="MassTransit.RabbitMQ" Version="8.5.12" />
+  </ItemGroup>
+
   <!-- Testing -->
   <ItemGroup>
     <PackageVersion Include="xunit.v3" Version="4.0.3" />

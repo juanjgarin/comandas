@@ -4,6 +4,7 @@ using Comandas.Orders.Application;
 using Comandas.Orders.Application.Common;
 using Comandas.Orders.Infrastructure;
 using Comandas.Orders.Infrastructure.HealthChecks;
+using Comandas.Orders.Infrastructure.Messaging;
 using Comandas.Orders.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
@@ -32,6 +33,10 @@ try
 
     builder.Services.AddApplication();
     builder.Services.AddInfrastructure(connectionString);
+
+    // Messaging: integration events to other services through RabbitMQ (password from User Secrets / environment).
+    var rabbitMq = builder.Configuration.GetSection(RabbitMqOptions.SectionName).Get<RabbitMqOptions>() ?? new RabbitMqOptions();
+    builder.Services.AddMessaging(rabbitMq);
 
     // --- HTTP ---
     builder.Services.AddControllers();

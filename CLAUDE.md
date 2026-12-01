@@ -94,6 +94,7 @@ docker rm -f $(docker ps -aq --filter label=comandas.tests=true)
 #   copy .env.example to .env (git-ignored) and set SQLSERVER_SA_PASSWORD; the APIs' connection string is a dev
 #   secret in User Secrets, never in the repo.
 dotnet user-secrets set "ConnectionStrings:OrdersDb" "Server=localhost,1433;Database=OrdersDb;User Id=sa;Password=<password>;TrustServerCertificate=True" --project src/Services/Orders/Orders.API
+dotnet user-secrets set "RabbitMq:Password" "<RABBITMQ_PASSWORD from .env>" --project src/Services/Orders/Orders.API
 # (The manual "comandas-sqlserver" container of phase 1 is replaced by the compose one; both use port 1433.)
 
 # EF Core migrations (local tool: dotnet tool restore). Creating one needs no database, only a non-empty connection string.

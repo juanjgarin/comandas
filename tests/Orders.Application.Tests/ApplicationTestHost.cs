@@ -24,6 +24,7 @@ internal sealed class ApplicationTestHost : IAsyncDisposable
         services.AddSingleton<IUnitOfWork>(UnitOfWork);
         services.AddSingleton<IMenuItemRepository>(new InMemoryMenuItemRepository());
         services.AddSingleton<IOrderReadService>(new FakeOrderReadService());
+        services.AddSingleton<IIntegrationEventPublisher>(new RecordingIntegrationEventPublisher());
         configure?.Invoke(services);
 
         // ValidateOnBuild: a missing registration fails here, as it would at API startup.

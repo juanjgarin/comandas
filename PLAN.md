@@ -242,7 +242,7 @@ Goal: one service with a complete, well-tested domain and EF Core persistence. I
 
 - [x] **4.1 `Comandas.Contracts`** — dependency-free project with sealed records of primitives: `OrderConfirmed` (+ `OrderConfirmedLine`: what the kitchen needs), `OrderCancelled`, `OrderPreparationStarted`, `OrderReady`, `MenuItemCreated` (full snapshot), `MenuItemPriceChanged` (also for affected combos), `MenuItemRemoved`; each carries a timestamp (out-of-order handling). Architecture tests: no references but the runtime, all sealed records, no `DomainEvent` suffix.
   *Concept:* domain events vs integration events, contract-first messaging. *Verify:* `dotnet build`.
-- [ ] **4.2 RabbitMQ + MassTransit in Orders** — add `rabbitmq` to compose; a domain-event handler publishes `OrderConfirmed`.
+- [x] **4.2 RabbitMQ + MassTransit in Orders** — MassTransit.RabbitMQ 8.5.12 (D1). Application port `IIntegrationEventPublisher` (adapter over `IPublishEndpoint` in Infrastructure); `PublishOrderConfirmedHandler` maps the domain event to `OrderConfirmed` (lines read after the save). Bus health check kept out of readiness. Compose: `rabbitmq:4-management` (own user, password in `.env` / User Secrets). Tests use the MassTransit test harness. Verified: the message lands in a queue bound to the `OrderConfirmed` exchange.
   *Concept:* asynchronous messaging, publish/subscribe. *Verify:* message visible in RabbitMQ UI.
 - [ ] **4.3 Outbox in Orders** — event saved in the same transaction as the order and delivered afterwards (implementation per decision D9).
   *Concept:* Outbox, atomicity without distributed transactions. *Verify:* test: broker down → message delivered once it is back.

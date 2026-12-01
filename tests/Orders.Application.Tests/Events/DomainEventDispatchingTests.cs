@@ -31,7 +31,7 @@ public sealed class DomainEventDispatchingTests : IAsyncDisposable
         var orderId = Guid.NewGuid();
 
         await Dispatcher.DispatchAsync(
-            [new OrderConfirmedDomainEvent(orderId, 7), new OrderReadyDomainEvent(orderId, 7)], Ct);
+            [new OrderPreparationStartedDomainEvent(orderId), new OrderReadyDomainEvent(orderId, 7)], Ct);
 
         _readyHandler.Received.Should().ContainSingle()
             .Which.Should().Be(new OrderReadyDomainEvent(orderId, 7), "the Ready handler ignores other event types");

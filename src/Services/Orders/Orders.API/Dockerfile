@@ -16,7 +16,9 @@ WORKDIR /src
 # 1a. Only what affects package restore. Docker caches this layer: while no project file or package version
 #     changes, editing code does not download the NuGet packages again.
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
+#     (Every project the API depends on must be listed here: a new project reference means a new line.)
 COPY src/BuildingBlocks/Comandas.SharedKernel/Comandas.SharedKernel.csproj src/BuildingBlocks/Comandas.SharedKernel/
+COPY src/BuildingBlocks/Comandas.Contracts/Comandas.Contracts.csproj       src/BuildingBlocks/Comandas.Contracts/
 COPY src/Services/Orders/Orders.Domain/Orders.Domain.csproj                 src/Services/Orders/Orders.Domain/
 COPY src/Services/Orders/Orders.Application/Orders.Application.csproj       src/Services/Orders/Orders.Application/
 COPY src/Services/Orders/Orders.Infrastructure/Orders.Infrastructure.csproj src/Services/Orders/Orders.Infrastructure/

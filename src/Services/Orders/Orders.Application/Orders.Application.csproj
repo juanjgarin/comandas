@@ -17,6 +17,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Orders.Domain\Orders.Domain.csproj" />
+    <!-- Integration event contracts (records only): what this service publishes and consumes. -->
+    <ProjectReference Include="..\..\..\BuildingBlocks\Comandas.Contracts\Comandas.Contracts.csproj" />
   </ItemGroup>
 
 </Project>
