@@ -9,7 +9,8 @@ public sealed class MarkTicketReadyCommandHandler(
     IKitchenTicketRepository tickets,
     IUnitOfWork unitOfWork,
     IIntegrationEventPublisher publisher,
-    TimeProvider clock) : IRequestHandler<MarkTicketReadyCommand>
+    TimeProvider clock,
+    IKitchenBoardNotifier board) : IRequestHandler<MarkTicketReadyCommand>
 {
     public async Task Handle(MarkTicketReadyCommand request, CancellationToken cancellationToken)
     {
@@ -23,5 +24,6 @@ public sealed class MarkTicketReadyCommandHandler(
 
         await publisher.PublishAsync(new OrderReady(ticket.OrderId, ticket.TableNumber, now), cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        await board.TicketChangedAsync(ticket.Id, cancellationToken);
     }
 }

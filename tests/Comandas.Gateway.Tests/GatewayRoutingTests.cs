@@ -43,6 +43,7 @@ public sealed class GatewayRoutingTests : IAsyncLifetime
     [InlineData("/api/orders?status=Confirmed", "orders GET /api/orders?status=Confirmed")]
     [InlineData("/api/orders/0193a7d2-0000-7000-8000-000000000001", "orders GET /api/orders/0193a7d2-0000-7000-8000-000000000001")]
     [InlineData("/api/kitchen/tickets", "kitchen GET /api/kitchen/tickets")]
+    [InlineData("/hubs/kitchen/negotiate?negotiateVersion=1", "kitchen GET /hubs/kitchen/negotiate?negotiateVersion=1")] // SignalR (step 5.1)
     public async Task Get_IsForwardedToTheOwningService(string path, string expected)
     {
         var client = _gateway.CreateClient();

@@ -84,5 +84,7 @@
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="10.11.1" />
     <!-- WebApplicationFactory: hosts the real API in memory for end-to-end HTTP tests. -->
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
+    <!-- SignalR .NET client: tests connect to the kitchen hub like a screen would (step 5.1). -->
+    <PackageVersion Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.15" />
   </ItemGroup>
 </Project>

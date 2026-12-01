@@ -9,7 +9,8 @@ public sealed class StartTicketPreparationCommandHandler(
     IKitchenTicketRepository tickets,
     IUnitOfWork unitOfWork,
     IIntegrationEventPublisher publisher,
-    TimeProvider clock) : IRequestHandler<StartTicketPreparationCommand>
+    TimeProvider clock,
+    IKitchenBoardNotifier board) : IRequestHandler<StartTicketPreparationCommand>
 {
     public async Task Handle(StartTicketPreparationCommand request, CancellationToken cancellationToken)
     {
@@ -24,5 +25,6 @@ public sealed class StartTicketPreparationCommandHandler(
         // To the Outbox before the save: the state change and its announcement are committed together.
         await publisher.PublishAsync(new OrderPreparationStarted(ticket.OrderId, now), cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        await board.TicketChangedAsync(ticket.Id, cancellationToken);
     }
 }

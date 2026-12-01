@@ -4,7 +4,10 @@ using MediatR;
 
 namespace Comandas.Kitchen.Application.Tickets.Commands;
 
-public sealed class CreateTicketForOrderCommandHandler(IKitchenTicketRepository tickets, IUnitOfWork unitOfWork)
+public sealed class CreateTicketForOrderCommandHandler(
+    IKitchenTicketRepository tickets,
+    IUnitOfWork unitOfWork,
+    IKitchenBoardNotifier board)
     : IRequestHandler<CreateTicketForOrderCommand>
 {
     public async Task Handle(CreateTicketForOrderCommand request, CancellationToken cancellationToken)
@@ -19,7 +22,11 @@ public sealed class CreateTicketForOrderCommandHandler(IKitchenTicketRepository 
         }
 
         var items = request.Items.Select(item => TicketItem.Of(item.MenuItemId, item.Name, item.Quantity)).ToList();
-        tickets.Add(KitchenTicket.Create(request.OrderId, request.TableNumber, items, request.ConfirmedAt));
+        var ticket = KitchenTicket.Create(request.OrderId, request.TableNumber, items, request.ConfirmedAt);
+        tickets.Add(ticket);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // After the commit (step 5.1): the kitchen screens show the new ticket without reloading.
+        await board.TicketChangedAsync(ticket.Id, cancellationToken);
     }
 }

@@ -1,4 +1,6 @@
 using Comandas.Kitchen.API.ErrorHandling;
+using Comandas.Kitchen.API.RealTime;
+using Comandas.Kitchen.Application.Abstractions;
 using Comandas.Kitchen.Application;
 using Comandas.Kitchen.Infrastructure;
 using Comandas.Kitchen.Infrastructure.Messaging;
@@ -42,6 +44,10 @@ try
     var rabbitMq = builder.Configuration.GetSection(RabbitMqOptions.SectionName).Get<RabbitMqOptions>() ?? new RabbitMqOptions();
     builder.Services.AddMessaging(rabbitMq);
 
+    // Real time (step 5.1): ticket changes are pushed to the kitchen screens through SignalR.
+    builder.Services.AddSignalR();
+    builder.Services.AddScoped<IKitchenBoardNotifier, SignalRKitchenBoardNotifier>();
+
     builder.Services.AddControllers();
     builder.Services.AddOpenApi();
     builder.Services.AddProblemDetails();
@@ -63,6 +69,7 @@ try
     }
 
     app.MapControllers();
+    app.MapHub<KitchenHub>(KitchenHub.Path);
     // /health/live and /health/ready, the same in every service (Comandas.ServiceDefaults).
     app.MapDefaultHealthEndpoints();
 

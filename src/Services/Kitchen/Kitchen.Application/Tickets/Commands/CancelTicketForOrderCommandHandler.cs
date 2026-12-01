@@ -20,6 +20,7 @@ namespace Comandas.Kitchen.Application.Tickets.Commands;
 public sealed partial class CancelTicketForOrderCommandHandler(
     IKitchenTicketRepository tickets,
     IUnitOfWork unitOfWork,
+    IKitchenBoardNotifier board,
     ILogger<CancelTicketForOrderCommandHandler> logger) : IRequestHandler<CancelTicketForOrderCommand>
 {
     public async Task Handle(CancelTicketForOrderCommand request, CancellationToken cancellationToken)
@@ -40,6 +41,7 @@ public sealed partial class CancelTicketForOrderCommandHandler(
 
         ticket.Cancel(request.CancelledAt);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+        await board.TicketChangedAsync(ticket.Id, cancellationToken);
     }
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Order {OrderId} (table {TableNumber}) was cancelled but its food is already ready")]

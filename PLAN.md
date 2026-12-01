@@ -268,7 +268,7 @@ Goal: one service with a complete, well-tested domain and EF Core persistence. I
 
 ### Phase 5 — Real time, notifications, frontend
 
-- [ ] **5.1 SignalR in Kitchen** — `KitchenHub`; push ticket created/updated events; exposed through the gateway (WebSockets).
+- [x] **5.1 SignalR in Kitchen** — strongly typed `KitchenHub : Hub<IKitchenBoardClient>` at `/hubs/kitchen` (clients only listen; they act through the HTTP API). Application port `IKitchenBoardNotifier`, called by the four ticket handlers AFTER the commit; the API adapter `SignalRKitchenBoardNotifier` reads the ticket (`GetTicketAsync`, same projection as the list) and pushes `TicketChanged(TicketDto)` to every screen; a failed push is logged, never fails the change. Gateway route `/hubs/kitchen/{**rest}` (YARP forwards WebSockets as is). One instance needs no backplane (Redis backplane noted for scale-out). Tests: SignalR .NET client against the in-memory server (long polling): created → InPreparation → Ready pushed, cancellation pushed (2); gateway forwards the negotiate request (1). Verified in compose: a raw WebSocket client through port 5000 received `TicketChanged` (table 55, Pending) ~1 s after an order was confirmed in Orders.
   *Concept:* Observer over the network, real-time push. *Verify:* a test client receives a message on order confirmation.
 - [ ] **5.2 Notifications.Worker** — Worker Service consuming `OrderReady`; `INotificationSender` with a logging "email" implementation; retries; Dockerfile + compose.
   *Concept:* background workers, Strategy/DIP for senders. *Verify:* log line appears when an order is Ready.

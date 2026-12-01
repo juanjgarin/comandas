@@ -7,4 +7,6 @@ namespace Comandas.Kitchen.Application.Abstractions;
 public interface IKitchenTicketReadService
 {
     Task<IReadOnlyList<TicketDto>> GetTicketsAsync(TicketStatus? status, CancellationToken cancellationToken);
+
+    Task<TicketDto?> GetTicketAsync(Guid ticketId, CancellationToken cancellationToken);
 }
