@@ -50,6 +50,22 @@ public sealed class KitchenFlowTests(KitchenApiFixture api)
     }
 
     [Fact]
+    public async Task SameOrderConfirmedConcurrently_OpensOneTicketWithoutFaults()
+    {
+        var orderId = Guid.NewGuid();
+
+        // Re-published copies (new MessageIds) processed AT THE SAME TIME: both pass the "exists?" check and one hits
+        // the unique index. Step 4.12: the retry re-runs it, the check now sees the ticket, and nothing is faulted.
+        await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => Harness.Bus.Publish(Confirmed(orderId, table: 13), Ct)));
+        await WaitForTicketAsync(orderId);
+        await Task.Delay(TimeSpan.FromSeconds(5), Ct);
+
+        (await GetTicketsAsync()).Count(ticket => ticket.OrderId == orderId).Should().Be(1);
+        Harness.Published.Select<Fault<OrderConfirmed>>(Ct).Should()
+            .NotContain(fault => fault.Context.Message.Message.OrderId == orderId, "a duplicate is not an error");
+    }
+
+    [Fact]
     public async Task StartAndReady_AnnounceOrderPreparationStartedAndOrderReady()
     {
         var orderId = Guid.NewGuid();

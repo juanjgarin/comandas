@@ -1,6 +1,7 @@
 using Comandas.Kitchen.Application.Abstractions;
 using Comandas.Kitchen.Infrastructure.Messaging.Consumers;
 using Comandas.Kitchen.Infrastructure.Persistence;
+using Comandas.SharedKernel.Domain;
 using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -21,7 +22,18 @@ public static class MessagingRegistration
             bus.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter(prefix: "kitchen", includeNamespace: false));
 
             // Inbox: OrderConfirmed is processed once even if RabbitMQ delivers it twice.
-            bus.AddConfigureEndpointsCallback((context, _, endpoint) => endpoint.UseEntityFrameworkOutbox<KitchenDbContext>(context));
+            // Retries (step 4.12, same policy as Orders): two copies of the same order processed at the same time both
+            // pass the "ticket exists?" check and one hits the unique index; on retry the check sees the ticket and
+            // returns. Retry OUTSIDE the outbox (fresh DbContext per attempt); a broken rule is not retried.
+            bus.AddConfigureEndpointsCallback((context, _, endpoint) =>
+            {
+                endpoint.UseMessageRetry(retry =>
+                {
+                    retry.Ignore<DomainException>();
+                    retry.Intervals(100, 500, 1000, 2000);
+                });
+                endpoint.UseEntityFrameworkOutbox<KitchenDbContext>(context);
+            });
             bus.AddConsumer<OrderConfirmedConsumer>();
             bus.AddConsumer<OrderCancelledConsumer>();
 
