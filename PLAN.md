@@ -220,7 +220,7 @@ Goal: one service with a complete, well-tested domain and EF Core persistence. I
   *Concept:* cross-cutting concerns, consistent API contract. *Verify:* integration tests per error type.
 - [x] **2.12 API integration tests** — `WebApplicationFactory<Program>` (environment "Testing", pointed at the Testcontainers SQL Server, one app per test class): happy path Created → Delivered with discount, filtered list, invalid transition (409), validation (400 with every field), unknown order (404), concurrency conflict (409, made deterministic with an interfering repository). Gap from 1.16 closed: `OrdersDbContext` marks an `Order` as modified when only its lines change, so the root's RowVersion checks and versions the whole aggregate (tests written red first; mutation-checked).
   *Concept:* end-to-end testing at the HTTP boundary. *Verify:* `dotnet test` green.
-- [ ] **2.13 Phase 2 wrap-up** — `dotnet test`, `docs/phase-2.md`.
+- [x] **2.13 Phase 2 wrap-up** — `dotnet test` (329 passing, 0 warnings), `docs/phase-2.md`.
 
 ### Phase 3 — Docker, health checks, Serilog
 
