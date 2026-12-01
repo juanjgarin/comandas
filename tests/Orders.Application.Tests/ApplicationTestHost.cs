@@ -24,7 +24,7 @@ internal sealed class ApplicationTestHost : IAsyncDisposable
         services.AddSingleton<IUnitOfWork>(UnitOfWork);
         services.AddSingleton<IMenuItemRepository>(new InMemoryMenuItemRepository());
         services.AddSingleton<IOrderReadService>(new FakeOrderReadService());
-        services.AddSingleton<IIntegrationEventPublisher>(new RecordingIntegrationEventPublisher());
+        services.AddSingleton<IIntegrationEventPublisher>(Publisher);
         configure?.Invoke(services);
 
         // ValidateOnBuild: a missing registration fails here, as it would at API startup.
@@ -35,6 +35,8 @@ internal sealed class ApplicationTestHost : IAsyncDisposable
     public InMemoryOrderRepository Orders { get; } = new();
 
     public FakeUnitOfWork UnitOfWork { get; } = new();
+
+    public RecordingIntegrationEventPublisher Publisher { get; } = new();
 
     public IServiceProvider Services => _scope.ServiceProvider;
 

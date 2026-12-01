@@ -1,3 +1,4 @@
+using Comandas.Contracts.Orders;
 using Comandas.Orders.Application.Abstractions;
 using Comandas.Orders.Application.Common.Events;
 using Comandas.Orders.Domain.Orders.Events;
@@ -30,7 +31,7 @@ public sealed class DomainEventDispatchingTests : IAsyncDisposable
     {
         var orderId = Guid.NewGuid();
 
-        await Dispatcher.DispatchAsync(
+        await Dispatcher.DispatchAfterCommitAsync(
             [new OrderPreparationStartedDomainEvent(orderId), new OrderReadyDomainEvent(orderId, 7)], Ct);
 
         _readyHandler.Received.Should().ContainSingle()
@@ -42,15 +43,28 @@ public sealed class DomainEventDispatchingTests : IAsyncDisposable
     {
         var orderId = Guid.NewGuid();
 
-        await Dispatcher.DispatchAsync([new OrderReadyDomainEvent(orderId, 7)], Ct);
+        await Dispatcher.DispatchAfterCommitAsync([new OrderReadyDomainEvent(orderId, 7)], Ct);
 
         _host.Logs.GetSnapshot().Should().ContainSingle(record => record.Message == $"Order {orderId} for table 7 is ready");
     }
 
     [Fact]
+    public async Task BeforeCommit_RunsTheOutboxPublisher_AfterCommitDoesNot()
+    {
+        var confirmed = new OrderConfirmedDomainEvent(Guid.NewGuid(), 7, [new ConfirmedItem(Guid.NewGuid(), "Burger", 2)]);
+
+        await Dispatcher.DispatchAfterCommitAsync([confirmed], Ct);
+        _host.Publisher.Published.Should().BeEmpty("integration events are written before the commit, not after");
+
+        await Dispatcher.DispatchBeforeCommitAsync([confirmed], Ct);
+        _host.Publisher.Published.Should().ContainSingle().Which.Should().BeOfType<OrderConfirmed>()
+            .Which.OrderId.Should().Be(confirmed.OrderId);
+    }
+
+    [Fact]
     public async Task Dispatch_NoEvents_DoesNothing()
     {
-        await Dispatcher.DispatchAsync([], Ct);
+        await Dispatcher.DispatchAfterCommitAsync([], Ct);
 
         _readyHandler.Received.Should().BeEmpty();
         _host.Logs.Count.Should().Be(0);

@@ -1,3 +1,4 @@
+using Comandas.Orders.Infrastructure.Messaging;
 using MassTransit;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -22,6 +23,13 @@ public sealed class OrdersApiFactory(string connectionString) : WebApplicationFa
         // Not "Development": User Secrets (the developer's own database) must not be loaded in tests.
         builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:OrdersDb", connectionString);
-        builder.ConfigureTestServices(services => services.AddMassTransitTestHarness());
+        // Same Outbox configuration as the real bus, so tests exercise the Outbox too. Messages now leave through the
+        // Outbox delivery service (polling every second), so the harness waits longer before deciding "nothing more".
+        builder.ConfigureTestServices(services => services.AddMassTransitTestHarness(bus =>
+        {
+            bus.AddOrdersOutbox();
+            bus.AddConsumer<OrderConfirmedProbe>(); // a subscriber, like Kitchen will be
+            bus.SetTestTimeouts(testTimeout: TimeSpan.FromSeconds(30), testInactivityTimeout: TimeSpan.FromSeconds(5));
+        }));
     }
 }

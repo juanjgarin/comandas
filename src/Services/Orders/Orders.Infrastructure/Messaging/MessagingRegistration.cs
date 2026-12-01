@@ -1,4 +1,5 @@
 using Comandas.Orders.Application.Abstractions;
+using Comandas.Orders.Infrastructure.Persistence;
 using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,6 +14,8 @@ public static class MessagingRegistration
 
         services.AddMassTransit(bus =>
         {
+            bus.AddOrdersOutbox();
+
             bus.UsingRabbitMq((context, rabbit) =>
             {
                 rabbit.Host(rabbitMq.Host, rabbitMq.VirtualHost, host =>
@@ -36,5 +39,23 @@ public static class MessagingRegistration
 
         services.AddScoped<IIntegrationEventPublisher, MassTransitIntegrationEventPublisher>();
         return services;
+    }
+
+    /// <summary>
+    /// Transactional Outbox (decision D9: MassTransit's EF Core outbox). Publishing inside a request writes an
+    /// OutboxMessage row through the request's <see cref="OrdersDbContext"/> instead of talking to RabbitMQ; the row
+    /// is committed together with the business change, and a background service delivers it to the broker afterwards,
+    /// retrying while the broker is down. Public so the test harness can use exactly the same configuration.
+    /// </summary>
+    public static void AddOrdersOutbox(this IBusRegistrationConfigurator bus)
+    {
+        ArgumentNullException.ThrowIfNull(bus);
+
+        bus.AddEntityFrameworkOutbox<OrdersDbContext>(outbox =>
+        {
+            outbox.UseSqlServer();
+            outbox.UseBusOutbox(); // publishes from outside consumers (our request handlers) also go through the outbox
+            outbox.QueryDelay = TimeSpan.FromSeconds(1); // how often the delivery service looks for pending messages
+        });
     }
 }

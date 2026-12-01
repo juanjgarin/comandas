@@ -30,8 +30,16 @@ public sealed class OrderDomainEventsTests
 
         order.Confirm();
 
+        // The event carries a snapshot of what was confirmed (step 4.3): it becomes OrderConfirmed before the save.
+        var line = order.Lines.Single();
         order.DomainEvents.Should().ContainSingle()
-            .Which.Should().Be(new OrderConfirmedDomainEvent(order.Id, Table));
+            .Which.Should().BeOfType<OrderConfirmedDomainEvent>()
+            .Which.Should().BeEquivalentTo(new
+            {
+                OrderId = order.Id,
+                TableNumber = Table,
+                Items = new[] { new ConfirmedItem(line.MenuItemId, "Burger", 1) },
+            });
     }
 
     [Fact]

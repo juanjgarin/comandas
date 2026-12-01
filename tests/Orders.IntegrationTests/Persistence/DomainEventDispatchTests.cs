@@ -56,9 +56,10 @@ public sealed class DomainEventDispatchTests(SqlServerFixture database)
         await unitOfWork.SaveChangesAsync(Ct);
 
         order.DomainEvents.Should().BeEmpty();
-        dispatcher.Dispatched.Should().Equal(
-            new OrderCreatedDomainEvent(order.Id, 41),
-            new OrderConfirmedDomainEvent(order.Id, 41));
+        dispatcher.Dispatched.Should().HaveCount(2);
+        dispatcher.Dispatched[0].Should().Be(new OrderCreatedDomainEvent(order.Id, 41));
+        dispatcher.Dispatched[1].Should().BeOfType<OrderConfirmedDomainEvent>().Which.OrderId.Should().Be(order.Id);
+        dispatcher.BeforeCommit.Should().Equal(dispatcher.Dispatched, "each event goes through both phases, once");
     }
 
     [Fact]

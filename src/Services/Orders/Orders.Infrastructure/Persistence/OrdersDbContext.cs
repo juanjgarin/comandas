@@ -1,6 +1,7 @@
 using Comandas.Orders.Domain.Menu;
 using Comandas.Orders.Domain.Orders;
 using Comandas.Orders.Infrastructure.Persistence.Configurations;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 
 namespace Comandas.Orders.Infrastructure.Persistence;
@@ -33,6 +34,12 @@ public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options) :
 
         // Picks up every IEntityTypeConfiguration<T> in this assembly.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(OrdersDbContext).Assembly);
+
+        // MassTransit's transactional Outbox tables (step 4.3): messages waiting to be delivered (OutboxMessage,
+        // OutboxState) and, for consumers in later steps, messages already processed (InboxState) to ignore duplicates.
+        modelBuilder.AddInboxStateEntity();
+        modelBuilder.AddOutboxMessageEntity();
+        modelBuilder.AddOutboxStateEntity();
     }
 
     /// <summary>

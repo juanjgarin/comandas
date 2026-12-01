@@ -171,7 +171,10 @@ public sealed class Order : AggregateRoot<Guid>
         }
 
         TransitionTo(State.Confirm());
-        Raise(new OrderConfirmedDomainEvent(Id, TableNumber));
+        Raise(new OrderConfirmedDomainEvent(
+            Id,
+            TableNumber,
+            [.. _lines.Select(line => new ConfirmedItem(line.MenuItemId, line.ItemName, line.Quantity.Value))]));
     }
 
     public void StartPreparation()
