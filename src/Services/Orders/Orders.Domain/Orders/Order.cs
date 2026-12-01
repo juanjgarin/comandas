@@ -201,7 +201,46 @@ public sealed class Order : AggregateRoot<Guid>
         Raise(new OrderCancelledDomainEvent(Id));
     }
 
+    // --- Kitchen progress (step 4.8, choreography): the kitchen REPORTS facts through messages, it does not ask. ---
+    // Messages can arrive twice (a re-publish has a new id, so the Inbox does not catch it) or out of order (each
+    // event has its own queue), so these methods are idempotent: a fact the order already reflects is ignored, and a
+    // "ready" that overtakes its "started" catches up through both transitions, so no event is lost.
+
+    /// <summary>The kitchen started cooking. Ignored if the order is already past that point or was cancelled.</summary>
+    public void RecordKitchenStarted()
+    {
+        EnsureKnownToTheKitchen();
+        if (Status == OrderStatus.Confirmed)
+        {
+            StartPreparation();
+        }
+    }
+
+    /// <summary>The kitchen finished. Ignored if the order is already ready (or delivered) or was cancelled.</summary>
+    public void RecordKitchenReady()
+    {
+        EnsureKnownToTheKitchen();
+        if (Status == OrderStatus.Confirmed)
+        {
+            StartPreparation(); // the "started" message is late or lost: the order went through that state anyway
+        }
+
+        if (Status == OrderStatus.InPreparation)
+        {
+            MarkReady();
+        }
+    }
+
     private void TransitionTo(OrderState next) => Status = next.Status;
+
+    // The kitchen only learns about confirmed orders, so news about an order still being written means a bug.
+    private void EnsureKnownToTheKitchen()
+    {
+        if (Status == OrderStatus.Created)
+        {
+            throw new DomainException($"The kitchen cannot report progress on order {Id}: it was never confirmed.");
+        }
+    }
 
     // Decision for step 2.5: the discount is a snapshot calculated over the lines it saw. When the lines change,
     // that amount may no longer be right (e.g. a 2-for-1 pair is removed), so it is dropped and must be applied

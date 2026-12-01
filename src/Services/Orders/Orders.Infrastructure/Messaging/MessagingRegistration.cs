@@ -1,6 +1,7 @@
 using Comandas.Orders.Application.Abstractions;
 using Comandas.Orders.Infrastructure.Messaging.Consumers;
 using Comandas.Orders.Infrastructure.Persistence;
+using Comandas.SharedKernel.Domain;
 using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -50,7 +51,11 @@ public static class MessagingRegistration
     /// <item><b>Outbox</b> (D9, MassTransit's EF Core outbox): publishing inside a request writes an OutboxMessage row
     /// through the request's <see cref="OrdersDbContext"/>; it is committed with the business change and delivered
     /// afterwards, retrying while the broker is down.</item>
-    /// <item><b>Consumers</b> of Menu's events keep the local catalog in sync (step 4.5).</item>
+    /// <item><b>Consumers</b> of Menu's events keep the local catalog in sync (step 4.5); those of Kitchen's events
+    /// move the order to InPreparation / Ready (step 4.8, choreography).</item>
+    /// <item><b>Retries</b> (step 4.8): a failed message is tried again a few times before it goes to the error queue.
+    /// Two kitchen reports for the same order can collide on its RowVersion; a retry re-reads the order and succeeds.
+    /// A <see cref="DomainException"/> is a broken rule, not bad luck, so it is not retried.</item>
     /// <item><b>Inbox</b>: each consumer runs inside the same EF outbox, which records the ids of processed messages
     /// (InboxState) and skips a message delivered twice. Idempotent consumers, without writing that code ourselves.</item>
     /// <item><b>Queue names</b> are prefixed with the service ("orders-menu-item-created"), so every service that
@@ -66,11 +71,21 @@ public static class MessagingRegistration
         bus.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter(prefix: "orders", includeNamespace: false));
 
         bus.AddConfigureEndpointsCallback((context, _, endpoint) =>
-            endpoint.UseEntityFrameworkOutbox<OrdersDbContext>(context));
+        {
+            // Retry OUTSIDE the outbox, so every attempt gets a fresh DbContext and transaction.
+            endpoint.UseMessageRetry(retry =>
+            {
+                retry.Ignore<DomainException>();
+                retry.Intervals(100, 500, 1000, 2000);
+            });
+            endpoint.UseEntityFrameworkOutbox<OrdersDbContext>(context);
+        });
 
         bus.AddConsumer<MenuItemCreatedConsumer>();
         bus.AddConsumer<MenuItemPriceChangedConsumer>();
         bus.AddConsumer<MenuItemRemovedConsumer>();
+        bus.AddConsumer<OrderPreparationStartedConsumer>();
+        bus.AddConsumer<OrderReadyConsumer>();
     }
 
     /// <summary>
