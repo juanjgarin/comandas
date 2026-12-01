@@ -125,6 +125,7 @@ docker build -f src/Services/Menu/Menu.API/Dockerfile -t comandas/menu-api:dev .
 docker build -f src/Services/Kitchen/Kitchen.API/Dockerfile -t comandas/kitchen-api:dev .
 docker build -f src/Gateway/Comandas.Gateway/Dockerfile -t comandas/gateway:dev .
 docker build -f src/Services/Notifications/Notifications.Worker/Dockerfile -t comandas/notifications-worker:dev .
+docker build -t comandas/web:dev src/Web/comandas-web   # context = the web folder; served by nginx on port 3000 in compose
 docker compose up -d                             # infra only (D7: .NET services have the "app" profile)
 docker compose --profile app up -d --build --wait  # whole system; --wait returns once every container is healthy (~1 min)
 ./scripts/smoke-test.ps1                         # happy path against the running system (exit code 1 on failure)

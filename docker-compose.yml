@@ -202,6 +202,27 @@ services:
       start_period: 10s
     restart: unless-stopped
 
+  # ---------- Frontend (step 5.6) ----------
+  web:
+    profiles: [app]
+    build:
+      context: src/Web/comandas-web
+    image: comandas/web:dev
+    environment:
+      GATEWAY_URL: http://gateway:8080 # nginx forwards /api and /hubs here
+    ports:
+      - "${WEB_PORT:-3000}:8080"
+    depends_on:
+      gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: unless-stopped
+
 volumes:
   sqlserver-data:
   rabbitmq-data:
