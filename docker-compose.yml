@@ -106,6 +106,27 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  kitchen-api:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: src/Services/Kitchen/Kitchen.API/Dockerfile
+    image: comandas/kitchen-api:dev
+    environment:
+      ConnectionStrings__KitchenDb: "Server=sqlserver,1433;Database=KitchenDb;User Id=sa;Password=${SQLSERVER_SA_PASSWORD};TrustServerCertificate=True"
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Username: ${RABBITMQ_USER:-comandas}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD}
+      TZ: ${TZ:-Europe/Madrid}
+    ports:
+      - "${KITCHEN_API_PORT:-5104}:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   sqlserver-data:
   rabbitmq-data:

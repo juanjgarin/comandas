@@ -10,18 +10,28 @@ public sealed class ServiceBoundaryTests
 {
     private static readonly string[] OrdersAssemblies = ["Orders.Domain", "Orders.Application", "Orders.Infrastructure", "Orders.API"];
     private static readonly string[] MenuAssemblies = ["Menu.Domain", "Menu.Application", "Menu.Infrastructure", "Menu.API"];
+    private static readonly string[] KitchenAssemblies = ["Kitchen.Domain", "Kitchen.Application", "Kitchen.Infrastructure", "Kitchen.API"];
 
+    /// <summary>Every assembly of every service, paired with the prefix of each OTHER service.</summary>
     public static TheoryData<string, string> ServicePairs()
     {
-        var pairs = new TheoryData<string, string>();
-        foreach (var orders in OrdersAssemblies)
+        var services = new Dictionary<string, string[]>
         {
-            pairs.Add(orders, "Menu.");
-        }
+            ["Orders."] = OrdersAssemblies,
+            ["Menu."] = MenuAssemblies,
+            ["Kitchen."] = KitchenAssemblies,
+        };
 
-        foreach (var menu in MenuAssemblies)
+        var pairs = new TheoryData<string, string>();
+        foreach (var (prefix, assemblies) in services)
         {
-            pairs.Add(menu, "Orders.");
+            foreach (var assembly in assemblies)
+            {
+                foreach (var otherPrefix in services.Keys.Where(other => other != prefix))
+                {
+                    pairs.Add(assembly, otherPrefix);
+                }
+            }
         }
 
         return pairs;

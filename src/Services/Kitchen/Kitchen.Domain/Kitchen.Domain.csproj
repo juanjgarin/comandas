@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Kitchen domain: tickets and their small state machine. No frameworks. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Comandas.SharedKernel\Comandas.SharedKernel.csproj" />
+  </ItemGroup>
+
+</Project>

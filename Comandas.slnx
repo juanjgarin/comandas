@@ -5,6 +5,12 @@
     <Project Path="src/BuildingBlocks/Comandas.SharedKernel/Comandas.SharedKernel.csproj" />
   </Folder>
   <Folder Name="/src/Services/" />
+  <Folder Name="/src/Services/Kitchen/">
+    <Project Path="src/Services/Kitchen/Kitchen.API/Kitchen.API.csproj" />
+    <Project Path="src/Services/Kitchen/Kitchen.Application/Kitchen.Application.csproj" />
+    <Project Path="src/Services/Kitchen/Kitchen.Domain/Kitchen.Domain.csproj" />
+    <Project Path="src/Services/Kitchen/Kitchen.Infrastructure/Kitchen.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Services/Menu/">
     <Project Path="src/Services/Menu/Menu.API/Menu.API.csproj" />
     <Project Path="src/Services/Menu/Menu.Application/Menu.Application.csproj" />
@@ -20,6 +26,8 @@
   <Folder Name="/tests/">
     <Project Path="tests/Comandas.ArchitectureTests/Comandas.ArchitectureTests.csproj" />
     <Project Path="tests/Comandas.SharedKernel.Tests/Comandas.SharedKernel.Tests.csproj" />
+    <Project Path="tests/Kitchen.Domain.Tests/Kitchen.Domain.Tests.csproj" />
+    <Project Path="tests/Kitchen.IntegrationTests/Kitchen.IntegrationTests.csproj" />
     <Project Path="tests/Menu.Domain.Tests/Menu.Domain.Tests.csproj" />
     <Project Path="tests/Menu.IntegrationTests/Menu.IntegrationTests.csproj" />
     <Project Path="tests/Orders.API.Tests/Orders.API.Tests.csproj" />

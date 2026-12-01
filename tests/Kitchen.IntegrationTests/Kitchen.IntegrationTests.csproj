@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Kitchen API end to end over HTTP and the bus, against a REAL SQL Server in Docker (Testcontainers). -->
+  <ItemGroup>
+    <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Services\Kitchen\Kitchen.API\Kitchen.API.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -252,7 +252,7 @@ Goal: one service with a complete, well-tested domain and EF Core persistence. I
   *Concept:* data ownership, eventual consistency, idempotent consumers. *Verify:* creating a dish in Menu makes it orderable in Orders.
 - [x] **4.6 Redis cache Decorator** — in Menu: `CachedMenuReadService` decorates the EF reader behind the new `IMenuReadService` (cache-aside over `IDistributedCache`, key `menu:v1`, TTL 10 min, JSON DTOs) and `CacheInvalidatingUnitOfWork` decorates the Unit of Work (removes the key after every save). Deviation from the original wording: the READ MODEL (DTOs) is cached, not the repository — the repository returns tracked domain objects used for writes, which do not belong in a cache. Cache failures fall back to the database. Registered by hand (D10). Compose: `redis:7.2-alpine` (last BSD line). Verified: miss → hit, TTL 599 s, key removed on a price change and the new price served.
   *Concept:* Decorator, OCP, caching. *Verify:* second read served from Redis (log/test).
-- [ ] **4.7 Kitchen.API service** — `KitchenTicket` aggregate (Pending → InPreparation → Ready); consumes `OrderConfirmed`; endpoints to start/finish preparation; publishes `OrderPreparationStarted` / `OrderReady` via outbox; Dockerfile.
+- [x] **4.7 Kitchen.API service** — four layers under `src/Services/Kitchen`: `KitchenTicket` aggregate (Pending → InPreparation → Ready, with times; `TicketItem` value objects), one ticket per order (unique index on `OrderId`). `OrderConfirmedConsumer` (queue `kitchen-order-confirmed`, EF Inbox) → `CreateTicketForOrder` (idempotent); `POST /api/kitchen/tickets/{id}/start` and `/ready` publish `OrderPreparationStarted` / `OrderReady` through the Outbox; `GET /api/kitchen/tickets?status=` (no tracking, projected). Own `KitchenDb`, Dockerfile, compose `kitchen-api` (port 5104). Tests: domain (7), integration (5: ticket opened, duplicates → one ticket, events announced, 409, 404); architecture rules now cover the three services. Verified in compose: ticket created ~0.7 s after confirming in Orders.
   *Concept:* bounded context, consumer, outbox. *Verify:* confirming an order creates a ticket.
 - [ ] **4.8 Orders reacts to kitchen events** — consumers move the `Order` to `InPreparation` / `Ready`; idempotent.
   *Concept:* choreography, eventual consistency. *Verify:* full flow updates order state.
@@ -264,7 +264,7 @@ Goal: one service with a complete, well-tested domain and EF Core persistence. I
   *Verify:* `docker compose up` → everything healthy.
 - [ ] **4.12 Messaging tests** — consumer tests with MassTransit test harness; Testcontainers for Menu/Kitchen persistence.
   *Concept:* testing asynchronous systems. *Verify:* `dotnet test` green.
-- [ ] **4.13 Phase 4 wrap-up** — `dotnet test`, `docker compose up`, `docs/phase-4.md`.
+- [ ] **4.13 Phase 4 wrap-up** — `dotnet test`, `docker compose up`, `docs/phase-4.md`. To discuss: the hosting setup (Serilog, ProblemDetails handler, health checks, resilient migration) is copied in the three APIs; extracting it into a `BuildingBlocks` project (like .NET Aspire's ServiceDefaults) would remove the duplication.
 
 ### Phase 5 — Real time, notifications, frontend
 

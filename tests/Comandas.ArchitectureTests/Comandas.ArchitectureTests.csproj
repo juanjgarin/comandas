@@ -16,6 +16,10 @@
     <ProjectReference Include="..\..\src\Services\Menu\Menu.Application\Menu.Application.csproj" />
     <ProjectReference Include="..\..\src\Services\Menu\Menu.Infrastructure\Menu.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Services\Menu\Menu.API\Menu.API.csproj" />
+    <ProjectReference Include="..\..\src\Services\Kitchen\Kitchen.Domain\Kitchen.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Services\Kitchen\Kitchen.Application\Kitchen.Application.csproj" />
+    <ProjectReference Include="..\..\src\Services\Kitchen\Kitchen.Infrastructure\Kitchen.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Services\Kitchen\Kitchen.API\Kitchen.API.csproj" />
   </ItemGroup>
 
 </Project>

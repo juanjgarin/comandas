@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Pure unit tests of the Kitchen domain. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Services\Kitchen\Kitchen.Domain\Kitchen.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
