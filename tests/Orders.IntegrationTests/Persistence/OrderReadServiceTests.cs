@@ -146,6 +146,6 @@ public sealed class OrderReadServiceTests(SqlServerFixture database)
     {
         await using var context = database.CreateContext();
         new OrderRepository(context).Add(order);
-        await new EfUnitOfWork(context).SaveChangesAsync(Ct);
+        await new EfUnitOfWork(context, new RecordingDomainEventDispatcher()).SaveChangesAsync(Ct);
     }
 }

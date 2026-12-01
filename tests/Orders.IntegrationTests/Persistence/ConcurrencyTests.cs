@@ -23,7 +23,7 @@ public sealed class ConcurrencyTests(SqlServerFixture database)
         await using (var context = database.CreateContext())
         {
             new OrderRepository(context).Add(order);
-            await new EfUnitOfWork(context).SaveChangesAsync(Ct);
+            await new EfUnitOfWork(context, new RecordingDomainEventDispatcher()).SaveChangesAsync(Ct);
         }
 
         // Waiter A and waiter B both open the same order (same RowVersion).
@@ -34,11 +34,11 @@ public sealed class ConcurrencyTests(SqlServerFixture database)
 
         // A confirms first: SQL Server bumps the RowVersion.
         orderSeenByA!.Confirm();
-        await new EfUnitOfWork(contextA).SaveChangesAsync(Ct);
+        await new EfUnitOfWork(contextA, new RecordingDomainEventDispatcher()).SaveChangesAsync(Ct);
 
         // B, still holding the old RowVersion, tries to cancel: rejected.
         orderSeenByB!.Cancel();
-        var act = () => new EfUnitOfWork(contextB).SaveChangesAsync(Ct);
+        var act = () => new EfUnitOfWork(contextB, new RecordingDomainEventDispatcher()).SaveChangesAsync(Ct);
 
         await act.Should().ThrowAsync<DbUpdateConcurrencyException>();
 

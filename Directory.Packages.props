@@ -14,6 +14,7 @@
   <ItemGroup>
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
     <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
   </ItemGroup>
 
   <!-- Application: in-process Mediator for CQRS. Pinned to 12.5.0, the last Apache 2.0 release (D1): do not upgrade to 13+ -->
@@ -48,5 +49,7 @@
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.11.1" />
     <!-- The real DI container, to test that the MediatR pipeline is wired as in the API. -->
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
+    <!-- FakeLogger: captures log entries so tests can assert on them. -->
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="10.11.1" />
   </ItemGroup>
 </Project>

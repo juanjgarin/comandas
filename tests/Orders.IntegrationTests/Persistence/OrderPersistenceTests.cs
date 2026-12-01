@@ -65,7 +65,7 @@ public sealed class OrderPersistenceTests(SqlServerFixture database)
         {
             var tracked = await new OrderRepository(context).GetByIdAsync(order.Id, Ct);
             tracked!.AddItem(Dish.Create("Fries", Money.Of(3.50m, "EUR")), Quantity.One);
-            await new EfUnitOfWork(context).SaveChangesAsync(Ct);
+            await new EfUnitOfWork(context, new RecordingDomainEventDispatcher()).SaveChangesAsync(Ct);
         }
 
         await using var readContext = database.CreateContext();
@@ -84,7 +84,7 @@ public sealed class OrderPersistenceTests(SqlServerFixture database)
         {
             var tracked = await new OrderRepository(context).GetByIdAsync(order.Id, Ct);
             tracked!.Confirm();
-            await new EfUnitOfWork(context).SaveChangesAsync(Ct);
+            await new EfUnitOfWork(context, new RecordingDomainEventDispatcher()).SaveChangesAsync(Ct);
         }
 
         await using var readContext = database.CreateContext();
@@ -106,7 +106,7 @@ public sealed class OrderPersistenceTests(SqlServerFixture database)
         {
             var tracked = await new OrderRepository(context).GetByIdAsync(order.Id, Ct);
             tracked!.RemoveLine(line.Id);
-            await new EfUnitOfWork(context).SaveChangesAsync(Ct);
+            await new EfUnitOfWork(context, new RecordingDomainEventDispatcher()).SaveChangesAsync(Ct);
         }
 
         await using var readContext = database.CreateContext();
@@ -165,7 +165,7 @@ public sealed class OrderPersistenceTests(SqlServerFixture database)
         {
             var tracked = await new OrderRepository(context).GetByIdAsync(order.Id, Ct);
             tracked!.AddItem(Dish.Create("Fries", Money.Of(3.50m, "EUR")), Quantity.One);
-            await new EfUnitOfWork(context).SaveChangesAsync(Ct);
+            await new EfUnitOfWork(context, new RecordingDomainEventDispatcher()).SaveChangesAsync(Ct);
         }
 
         await using var readContext = database.CreateContext();
@@ -179,6 +179,6 @@ public sealed class OrderPersistenceTests(SqlServerFixture database)
     {
         await using var context = database.CreateContext();
         new OrderRepository(context).Add(order);
-        await new EfUnitOfWork(context).SaveChangesAsync(Ct);
+        await new EfUnitOfWork(context, new RecordingDomainEventDispatcher()).SaveChangesAsync(Ct);
     }
 }

@@ -1,5 +1,7 @@
+using Comandas.Orders.Application.Abstractions;
 using Comandas.Orders.Application.Common;
 using Comandas.Orders.Application.Common.Behaviors;
+using Comandas.Orders.Application.Common.Events;
 using Comandas.Orders.Domain.Discounts;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -28,6 +30,9 @@ public static class DependencyInjection
 
         // Every AbstractValidator<T> in this assembly; the behavior receives the ones for its request type.
         services.AddValidatorsFromAssembly(assembly);
+
+        // Observer: domain events become MediatR notifications; their handlers are found by the assembly scan above.
+        services.AddScoped<IDomainEventDispatcher, MediatRDomainEventDispatcher>();
 
         // Discounts: the clock is a dependency (the real one here, a fake one in tests). TryAdd lets the host
         // provide its own TimeProvider first.

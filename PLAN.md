@@ -214,7 +214,7 @@ Goal: one service with a complete, well-tested domain and EF Core persistence. I
   *Concept:* CQRS (query side), EF read performance. *Verify:* tests green.
 - [x] **2.9 Validation pipeline** — FluentValidation 12.2.0 validators for the commands and queries that carry input (`CreateOrder`, `AddOrderItem`, `ChangeOrderLineQuantity`, `ApplyOrderDiscount`, `GetOrders`); limits taken from the domain constants (the domain still enforces them); `ValidationBehavior<TRequest,TResponse>` runs every validator and throws one `ValidationException` with all errors before the handler runs.
   *Concept:* pipeline behaviors as Decorator, SRP. *Verify:* invalid command rejected before reaching handler.
-- [ ] **2.10 Domain event dispatching** — after `SaveChanges`, dispatch collected domain events as MediatR notifications; one sample handler (logs).
+- [x] **2.10 Domain event dispatching** — `EfUnitOfWork` saves, then collects the events of every tracked `IHasDomainEvents` aggregate, clears them and dispatches them (only after a successful save; nothing on failure). Domain stays MediatR-free: `MediatRDomainEventDispatcher` wraps each event in a generic `DomainEventNotification<TEvent>`. Sample handler `LogOrderLifecycleHandler` (LoggerMessage source generator). Known limit until the phase 4 Outbox: a crash between save and dispatch loses the reaction.
   *Concept:* Observer, decoupled side effects. *Verify:* test asserts the handler runs.
 - [ ] **2.11 Global error handling** — `IExceptionHandler` → RFC 9457 ProblemDetails: validation → 400 with errors, not found → 404, `DomainException` → 409/422 (decided at step), concurrency → 409.
   *Concept:* cross-cutting concerns, consistent API contract. *Verify:* integration tests per error type.
