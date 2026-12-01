@@ -90,11 +90,11 @@ dotnet test --project tests/Orders.Domain.Tests  # one project (Microsoft.Testin
 # Ryuk is disabled in tests/Orders.IntegrationTests; if a run is killed, remove leftover containers with:
 docker rm -f $(docker ps -aq --filter label=comandas.tests=true)
 
-# Local SQL Server (until phase 3's docker compose). One-time setup; use the SAME password in both commands.
-#   The connection string is a dev secret: it lives in User Secrets, never in the repo.
-docker run -d --name comandas-sqlserver -e ACCEPT_EULA=Y -e MSSQL_PID=Developer -e "MSSQL_SA_PASSWORD=<password>" -p 1433:1433 -v comandas-sqlserver-data:/var/opt/mssql mcr.microsoft.com/mssql/server:2022-latest
+# Local infrastructure comes from docker compose (step 3.5). One-time setup; use the SAME password in both:
+#   copy .env.example to .env (git-ignored) and set SQLSERVER_SA_PASSWORD; the APIs' connection string is a dev
+#   secret in User Secrets, never in the repo.
 dotnet user-secrets set "ConnectionStrings:OrdersDb" "Server=localhost,1433;Database=OrdersDb;User Id=sa;Password=<password>;TrustServerCertificate=True" --project src/Services/Orders/Orders.API
-docker start comandas-sqlserver    # later sessions
+# (The manual "comandas-sqlserver" container of phase 1 is replaced by the compose one; both use port 1433.)
 
 # EF Core migrations (local tool: dotnet tool restore). Creating one needs no database, only a non-empty connection string.
 $env:ConnectionStrings__OrdersDb = "Server=design-time-only"
@@ -109,9 +109,9 @@ dotnet run --project src/Services/Orders/Orders.API
 
 # Docker (from phase 3). Images build from the repo root; .dockerignore keeps tests, docs and secrets out.
 docker build -f src/Services/Orders/Orders.API/Dockerfile -t comandas/orders-api:dev .
-docker compose up -d sqlserver rabbitmq redis    # infra only (final form decided in D7)
-docker compose up --build                        # whole system
-docker compose down                              # stop (add -v to wipe volumes)
+docker compose up -d                             # infra only (D7: .NET services have the "app" profile)
+docker compose --profile app up -d --build       # whole system
+docker compose --profile app down                # stop everything (add -v to wipe volumes)
 
 # Frontend (phase 5)
 cd src/Web/comandas-web; npm install; npm run dev

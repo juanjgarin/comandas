@@ -1,0 +1,51 @@
+# Comandas — local environment.
+#
+#   docker compose up -d                          infrastructure only (decision D7: the .NET services have the "app" profile)
+#   docker compose --profile app up -d --build    the whole system
+#   docker compose --profile app down             stop everything (add -v to also delete the database volume)
+#
+# Settings and secrets come from .env (git-ignored; copy .env.example). Nothing secret is written here.
+name: comandas
+
+services:
+  # ---------- Infrastructure ----------
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${SQLSERVER_SA_PASSWORD:?Set SQLSERVER_SA_PASSWORD in .env (see .env.example)}
+    ports:
+      # Published so the APIs can also run on the host (dotnet run) against this database.
+      - "${SQLSERVER_PORT:-1433}:1433"
+    volumes:
+      - sqlserver-data:/var/opt/mssql # the data survives "docker compose down"
+    healthcheck:
+      # Healthy = SQL Server answers a real query, not just "the process is running".
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q 'SELECT 1' -o /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # ---------- .NET services (profile "app") ----------
+  orders-api:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: src/Services/Orders/Orders.API/Dockerfile
+    image: comandas/orders-api:dev
+    environment:
+      # Inside the compose network the database is reached by its service name.
+      ConnectionStrings__OrdersDb: "Server=sqlserver,1433;Database=OrdersDb;User Id=sa;Password=${SQLSERVER_SA_PASSWORD};TrustServerCertificate=True"
+      # Happy hour uses the server's local time; containers default to UTC.
+      TZ: ${TZ:-Europe/Madrid}
+    ports:
+      - "${ORDERS_API_PORT:-5102}:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy # start only when the database answers (plus the API's own retries, step 3.3)
+    restart: unless-stopped
+
+volumes:
+  sqlserver-data:

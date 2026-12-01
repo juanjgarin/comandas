@@ -1,0 +1,7 @@
+# Files that run inside Linux containers keep LF line endings on every checkout, also on Windows
+# (core.autocrlf=true would turn them into CRLF, which breaks "\" line continuations and shell scripts).
+Dockerfile        text eol=lf
+*.dockerfile      text eol=lf
+*.sh              text eol=lf
+docker-compose*.yml text eol=lf
+.env.example      text eol=lf
