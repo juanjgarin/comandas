@@ -12,6 +12,10 @@
     <ProjectReference Include="..\..\src\Services\Orders\Orders.Infrastructure\Orders.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Services\Orders\Orders.API\Orders.API.csproj" />
     <ProjectReference Include="..\..\src\BuildingBlocks\Comandas.Contracts\Comandas.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Services\Menu\Menu.Domain\Menu.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Services\Menu\Menu.Application\Menu.Application.csproj" />
+    <ProjectReference Include="..\..\src\Services\Menu\Menu.Infrastructure\Menu.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Services\Menu\Menu.API\Menu.API.csproj" />
   </ItemGroup>
 
 </Project>

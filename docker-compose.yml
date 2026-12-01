@@ -70,6 +70,23 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  menu-api:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: src/Services/Menu/Menu.API/Dockerfile
+    image: comandas/menu-api:dev
+    environment:
+      # Database per service: same SQL Server instance, its own database (MenuDb).
+      ConnectionStrings__MenuDb: "Server=sqlserver,1433;Database=MenuDb;User Id=sa;Password=${SQLSERVER_SA_PASSWORD};TrustServerCertificate=True"
+      TZ: ${TZ:-Europe/Madrid}
+    ports:
+      - "${MENU_API_PORT:-5103}:8080"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   sqlserver-data:
   rabbitmq-data:

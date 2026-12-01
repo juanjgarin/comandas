@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- Menu API: HTTP entry point and composition root of the Menu service. -->
+  <PropertyGroup>
+    <!-- Local development secrets (connection string) live outside the repo: dotnet user-secrets. -->
+    <UserSecretsId>comandas-menu-api</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Swashbuckle.AspNetCore.SwaggerUI" />
+    <PackageReference Include="Serilog.AspNetCore" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Menu.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Menu.Application\Menu.Application.csproj" />
+    <ProjectReference Include="..\Menu.Infrastructure\Menu.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

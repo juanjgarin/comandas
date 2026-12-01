@@ -1,0 +1,70 @@
+using Comandas.Menu.API.ErrorHandling;
+using Comandas.Menu.API.Logging;
+using Comandas.Menu.Application;
+using Comandas.Menu.Application.Common;
+using Comandas.Menu.Infrastructure;
+using Comandas.Menu.Infrastructure.HealthChecks;
+using Comandas.Menu.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Serilog;
+
+// Same hosting setup as Orders.API (logging, errors, health, resilient migrations), for its own bounded context.
+Log.Logger = LoggingSetup.CreateBootstrapLogger();
+
+try
+{
+    var builder = WebApplication.CreateBuilder(args);
+    builder.AddStructuredLogging();
+
+    builder.Services.Configure<MenuOptions>(builder.Configuration.GetSection(MenuOptions.SectionName));
+    builder.Services.Configure<DatabaseStartupOptions>(builder.Configuration.GetSection(DatabaseStartupOptions.SectionName));
+
+    var connectionString = builder.Configuration.GetConnectionString("MenuDb");
+    if (string.IsNullOrWhiteSpace(connectionString))
+    {
+        throw new InvalidOperationException(
+            "Connection string 'MenuDb' is missing. For local development set it with: " +
+            "dotnet user-secrets set \"ConnectionStrings:MenuDb\" \"<connection string>\" --project src/Services/Menu/Menu.API");
+    }
+
+    builder.Services.AddApplication();
+    builder.Services.AddInfrastructure(connectionString);
+
+    builder.Services.AddControllers();
+    builder.Services.AddOpenApi();
+    builder.Services.AddProblemDetails();
+    builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
+
+    var app = builder.Build();
+
+    await app.Services.ApplyMigrationsAsync();
+
+    app.UseStructuredRequestLogging();
+    app.UseExceptionHandler();
+    app.UseStatusCodePages();
+
+    if (app.Environment.IsDevelopment())
+    {
+        app.MapOpenApi();
+        app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "Comandas Menu API"));
+        app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
+    }
+
+    app.MapControllers();
+    app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ => false });
+    app.MapHealthChecks("/health/ready", new HealthCheckOptions
+    {
+        Predicate = check => check.Tags.Contains(HealthCheckTags.Readiness),
+    });
+
+    await app.RunAsync();
+}
+catch (Exception exception) when (exception is not HostAbortedException)
+{
+    Log.Fatal(exception, "Menu API stopped because of an unexpected error");
+    Environment.ExitCode = 1;
+}
+finally
+{
+    await Log.CloseAndFlushAsync();
+}

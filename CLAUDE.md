@@ -95,6 +95,7 @@ docker rm -f $(docker ps -aq --filter label=comandas.tests=true)
 #   secret in User Secrets, never in the repo.
 dotnet user-secrets set "ConnectionStrings:OrdersDb" "Server=localhost,1433;Database=OrdersDb;User Id=sa;Password=<password>;TrustServerCertificate=True" --project src/Services/Orders/Orders.API
 dotnet user-secrets set "RabbitMq:Password" "<RABBITMQ_PASSWORD from .env>" --project src/Services/Orders/Orders.API
+dotnet user-secrets set "ConnectionStrings:MenuDb" "Server=localhost,1433;Database=MenuDb;User Id=sa;Password=<password>;TrustServerCertificate=True" --project src/Services/Menu/Menu.API
 # (The manual "comandas-sqlserver" container of phase 1 is replaced by the compose one; both use port 1433.)
 
 # EF Core migrations (local tool: dotnet tool restore). Creating one needs no database, only a non-empty connection string.
@@ -107,9 +108,11 @@ dotnet ef migrations add <Name> --project src/Services/Orders/Orders.Infrastruct
 #   Levels come from the "Serilog" section, e.g. ${env:Serilog__MinimumLevel__Override__Microsoft.EntityFrameworkCore.Database.Command} = "Information" shows EF's SQL.
 $env:ASPNETCORE_ENVIRONMENT = "Development"
 dotnet run --project src/Services/Orders/Orders.API
+dotnet run --project src/Services/Menu/Menu.API     # port 5103 (Orders: 5102)
 
 # Docker (from phase 3). Images build from the repo root; .dockerignore keeps tests, docs and secrets out.
 docker build -f src/Services/Orders/Orders.API/Dockerfile -t comandas/orders-api:dev .
+docker build -f src/Services/Menu/Menu.API/Dockerfile -t comandas/menu-api:dev .
 docker compose up -d                             # infra only (D7: .NET services have the "app" profile)
 docker compose --profile app up -d --build       # whole system
 ./scripts/smoke-test.ps1                         # happy path against the running system (exit code 1 on failure)

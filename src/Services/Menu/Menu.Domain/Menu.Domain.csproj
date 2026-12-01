@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Menu domain: the menu bounded context (dishes, combos as a Composite, prices, availability). No frameworks. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Comandas.SharedKernel\Comandas.SharedKernel.csproj" />
+  </ItemGroup>
+
+</Project>

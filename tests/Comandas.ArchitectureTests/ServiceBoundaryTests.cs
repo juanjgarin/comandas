@@ -1,0 +1,61 @@
+using Assembly = System.Reflection.Assembly;
+
+namespace Comandas.ArchitectureTests;
+
+/// <summary>
+/// Rules between services (bounded contexts): a service never references another service's projects; they
+/// communicate only through the integration events in Comandas.Contracts. Plus the Menu service's layer rules.
+/// </summary>
+public sealed class ServiceBoundaryTests
+{
+    private static readonly string[] OrdersAssemblies = ["Orders.Domain", "Orders.Application", "Orders.Infrastructure", "Orders.API"];
+    private static readonly string[] MenuAssemblies = ["Menu.Domain", "Menu.Application", "Menu.Infrastructure", "Menu.API"];
+
+    public static TheoryData<string, string> ServicePairs()
+    {
+        var pairs = new TheoryData<string, string>();
+        foreach (var orders in OrdersAssemblies)
+        {
+            pairs.Add(orders, "Menu.");
+        }
+
+        foreach (var menu in MenuAssemblies)
+        {
+            pairs.Add(menu, "Orders.");
+        }
+
+        return pairs;
+    }
+
+    [Theory]
+    [MemberData(nameof(ServicePairs))]
+    public void Service_DoesNotReferenceAnotherService(string assemblyName, string otherServicePrefix)
+    {
+        References(assemblyName).Should().NotContain(
+            name => name.StartsWith(otherServicePrefix, StringComparison.Ordinal),
+            "services only talk through integration events (Comandas.Contracts), never through each other's code");
+    }
+
+    [Fact]
+    public void MenuDomain_DependsOnlyOnSharedKernel()
+    {
+        References("Menu.Domain").Where(name => !name.StartsWith("System", StringComparison.Ordinal))
+            .Should().BeEquivalentTo(["Comandas.SharedKernel"], "business rules must not depend on frameworks");
+    }
+
+    [Fact]
+    public void MenuApplication_DoesNotReferenceInfrastructureOrPersistence()
+    {
+        References("Menu.Application").Should().NotContain(
+            name => name == "Menu.Infrastructure" || name == "Menu.API" || name.StartsWith("Microsoft.EntityFrameworkCore", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void MenuInfrastructure_DoesNotReferenceTheApi()
+    {
+        References("Menu.Infrastructure").Should().NotContain("Menu.API");
+    }
+
+    private static IEnumerable<string> References(string assemblyName) =>
+        Assembly.Load(assemblyName).GetReferencedAssemblies().Select(reference => reference.Name ?? string.Empty);
+}

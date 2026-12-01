@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Menu API end to end over HTTP, against a REAL SQL Server in Docker (Testcontainers). Docker must be running. -->
+  <ItemGroup>
+    <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Services\Menu\Menu.API\Menu.API.csproj" />
+  </ItemGroup>
+
+</Project>
