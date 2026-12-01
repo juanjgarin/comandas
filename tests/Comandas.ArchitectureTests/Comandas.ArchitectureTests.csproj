@@ -11,6 +11,7 @@
     <ProjectReference Include="..\..\src\Services\Orders\Orders.Application\Orders.Application.csproj" />
     <ProjectReference Include="..\..\src\Services\Orders\Orders.Infrastructure\Orders.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Services\Orders\Orders.API\Orders.API.csproj" />
+    <ProjectReference Include="..\..\src\BuildingBlocks\Comandas.Contracts\Comandas.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

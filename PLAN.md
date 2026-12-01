@@ -240,7 +240,7 @@ Goal: one service with a complete, well-tested domain and EF Core persistence. I
 
 ### Phase 4 — Microservices
 
-- [ ] **4.1 `Comandas.Contracts`** — integration event records (`OrderConfirmed`, `OrderCancelled`, `OrderPreparationStarted`, `OrderReady`, `MenuItemCreated`, `MenuItemPriceChanged`, `MenuItemRemoved`).
+- [x] **4.1 `Comandas.Contracts`** — dependency-free project with sealed records of primitives: `OrderConfirmed` (+ `OrderConfirmedLine`: what the kitchen needs), `OrderCancelled`, `OrderPreparationStarted`, `OrderReady`, `MenuItemCreated` (full snapshot), `MenuItemPriceChanged` (also for affected combos), `MenuItemRemoved`; each carries a timestamp (out-of-order handling). Architecture tests: no references but the runtime, all sealed records, no `DomainEvent` suffix.
   *Concept:* domain events vs integration events, contract-first messaging. *Verify:* `dotnet build`.
 - [ ] **4.2 RabbitMQ + MassTransit in Orders** — add `rabbitmq` to compose; a domain-event handler publishes `OrderConfirmed`.
   *Concept:* asynchronous messaging, publish/subscribe. *Verify:* message visible in RabbitMQ UI.

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Integration events: the PUBLIC messages services exchange (records, no behavior).
+    No project or package references allowed: every service can depend on this without depending on each other.
+    Changing a contract is changing a public API: add optional members, never rename or remove.
+  -->
+
+</Project>
