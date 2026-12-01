@@ -253,3 +253,9 @@ src/Web/comandas-web  React + TypeScript + Vite, served by nginx in compose
 tests/                unit · integration (Testcontainers) · architecture, per project
 docs/                 what each phase taught
 ```
+
+---
+
+This is a small project I built to practice. It is not a real product: the restaurant is just an excuse to put into practice
+OOP concepts, design patterns, clean architecture, microservices ideas and a set of technologies, all working together.
+I kept it small on purpose, so each idea is easy to find and to follow in the code.
