@@ -210,7 +210,7 @@ Goal: one service with a complete, well-tested domain and EF Core persistence. I
   *Concept:* CQRS (command side), SRP, Mediator. *Verify:* endpoint still works; handler unit test.
 - [x] **2.7 Remaining commands** — one command + handler per intention: `AddOrderItem`, `ChangeOrderLineQuantity`, `RemoveOrderLine`, `ApplyOrderDiscount` (Factory + aggregate; new endpoint `POST /api/orders/{id}/discount`) and one per transition (`ConfirmOrder`, `StartOrderPreparation`, `MarkOrderReady`, `DeliverOrder`, `CancelOrder`). Shared "load or not found, act, save" script in an `OrderCommandHandler<TCommand>` base (Template Method). `DiscountOptions` ("Discounts" section) validated at startup with `ValidateOnStart`, reusing the domain rules.
   *Concept:* CQRS, Template Method, Options validation (fail fast). *Verify:* handler tests green.
-- [ ] **2.8 Queries** — `GetOrderByIdQuery`, `GetOrdersQuery` (filter by table/state), `GetMenuQuery`; read side with `AsNoTracking` + projections to DTOs (read access approach per decision D5).
+- [x] **2.8 Queries** — `GetOrderByIdQuery`, `GetOrdersQuery` (optional filters by table and status, `GET /api/orders?tableNumber=&status=`), `GetMenuQuery`; `OrderReadService` reads with `AsNoTracking` and projects to DTOs in SQL (D5); the application services are gone, every endpoint goes through MediatR.
   *Concept:* CQRS (query side), EF read performance. *Verify:* tests green.
 - [ ] **2.9 Validation pipeline** — FluentValidation validators + `ValidationBehavior<TRequest,TResponse>`.
   *Concept:* pipeline behaviors as Decorator, SRP. *Verify:* invalid command rejected before reaching handler.
@@ -296,7 +296,7 @@ At each step below I will present the options with pros and cons and you choose.
 | D2 | Shared base classes | 1.4 | `Comandas.SharedKernel` project · copy small base classes into each service | ✅ **Decided:** SharedKernel. Value Objects use an explicit `ValueObject` base class (`GetEqualityComponents`), not C# records. `Money` lives in the SharedKernel because Menu and Orders both need it. |
 | D3 | API style | 1.15 | Minimal APIs (endpoint groups) · Controllers | ✅ **Decided:** Controllers (`[ApiController]`, one per resource). API docs UI: Swagger UI over the .NET-generated OpenAPI document |
 | D4 | `MenuItem` inheritance mapping | 1.12 | TPH · TPT · TPC | ✅ **Decided:** TPH (one `MenuItems` table, `Kind` discriminator; dish/combo-only columns are NULL for the other type) |
-| D5 | Query side data access | 2.8 | Queries use `DbContext` directly (via a read interface) · go through repositories | Read interface over `DbContext` |
+| D5 | Query side data access | 2.8 | Queries use `DbContext` directly (via a read interface) · go through repositories | ✅ **Decided (2026-12-01):** read interface declared in Application (`IOrderReadService` → DTOs), implemented in Infrastructure with `AsNoTracking` + projections; Application stays free of EF Core. Exception: the menu query reads through `IMenuItemRepository` (already no-tracking) because combo prices are calculated by the domain (Composite) |
 | D6 | Discount stacking | 2.4 | One discount per order (best wins) · stack in a defined order | ✅ **Decided:** best single discount wins (not combinable); ties go to the manual request |
 | D7 | Infra-only startup | 3.5 | `docker compose up sqlserver rabbitmq redis` · compose profiles · separate infra file | Profiles |
 | D8 | Runtime base image | 3.4 | `aspnet` (Debian) · `aspnet` chiseled/noble | Chiseled |

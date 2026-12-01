@@ -49,6 +49,9 @@ GET {{baseUrl}}/api/orders/{{createOrder.response.body.$.id}}
 ### 6. Lifecycle: Created -> Confirmed -> InPreparation -> Ready -> Delivered
 POST {{baseUrl}}/api/orders/{{createOrder.response.body.$.id}}/confirm
 
+### 6b. Kitchen view: every confirmed order (filters are optional and combinable: ?tableNumber=12&status=Confirmed)
+GET {{baseUrl}}/api/orders?status=Confirmed
+
 ###
 POST {{baseUrl}}/api/orders/{{createOrder.response.body.$.id}}/start-preparation
 

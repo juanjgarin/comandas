@@ -1,5 +1,6 @@
 using Comandas.Orders.Application.Abstractions;
 using Comandas.Orders.Infrastructure.Persistence;
+using Comandas.Orders.Infrastructure.Persistence.Queries;
 using Comandas.Orders.Infrastructure.Persistence.Repositories;
 using Comandas.Orders.Infrastructure.Persistence.Seeding;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +29,9 @@ public static class DependencyInjection
         services.AddScoped<IOrderRepository, OrderRepository>();
         services.AddScoped<IMenuItemRepository, MenuItemRepository>();
         services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+
+        // Read side (CQRS): same DbContext and database, different access path (no tracking, projections).
+        services.AddScoped<IOrderReadService, OrderReadService>();
 
         return services;
     }

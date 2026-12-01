@@ -10,6 +10,9 @@ using Comandas.Orders.Application.Orders.Commands.DeliverOrder;
 using Comandas.Orders.Application.Orders.Commands.MarkOrderReady;
 using Comandas.Orders.Application.Orders.Commands.RemoveOrderLine;
 using Comandas.Orders.Application.Orders.Commands.StartOrderPreparation;
+using Comandas.Orders.Application.Orders.Queries.GetOrderById;
+using Comandas.Orders.Application.Orders.Queries.GetOrders;
+using Comandas.Orders.Domain.Orders;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,15 +23,15 @@ namespace Comandas.Orders.API.Controllers;
 /// No business rules here; they live in the domain and are orchestrated by the application layer.
 /// </summary>
 /// <remarks>
-/// Every write is a CQRS command sent through MediatR's <see cref="ISender"/>: the controller does not know
-/// which class handles it (Mediator). The read still uses the application service until step 2.8.
+/// Every write is a CQRS command and every read a query, sent through MediatR's <see cref="ISender"/>:
+/// the controller does not know which class handles them (Mediator).
 /// The HTTP request bodies (API contract) and the commands (application contract) are separate types on purpose:
 /// the public API can evolve without changing the use cases, and vice versa.
 /// </remarks>
 [ApiController]
 [Route("api/orders")]
 [Produces("application/json")]
-public sealed class OrdersController(ISender sender, OrderApplicationService orders) : ControllerBase
+public sealed class OrdersController(ISender sender) : ControllerBase
 {
     /// <summary>Opens a new order for a table.</summary>
     [HttpPost]
@@ -46,7 +49,14 @@ public sealed class OrdersController(ISender sender, OrderApplicationService ord
     [HttpGet("{id:guid}")]
     [ProducesResponseType<OrderDto>(StatusCodes.Status200OK)]
     public async Task<ActionResult<OrderDto>> GetById(Guid id, CancellationToken cancellationToken) =>
-        Ok(await orders.GetOrderAsync(id, cancellationToken));
+        Ok(await sender.Send(new GetOrderByIdQuery(id), cancellationToken));
+
+    /// <summary>Lists orders, optionally filtered, e.g. <c>?status=Confirmed</c> for the kitchen or <c>?tableNumber=12</c>.</summary>
+    [HttpGet]
+    [ProducesResponseType<IReadOnlyList<OrderDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<OrderDto>>> GetOrders(
+        [FromQuery] int? tableNumber, [FromQuery] OrderStatus? status, CancellationToken cancellationToken) =>
+        Ok(await sender.Send(new GetOrdersQuery(tableNumber, status), cancellationToken));
 
     /// <summary>Adds a menu item; if the same item at the same price is already there, its quantity grows.</summary>
     [HttpPost("{id:guid}/items")]

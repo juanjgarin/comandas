@@ -1,6 +1,4 @@
 using Comandas.Orders.Application.Common;
-using Comandas.Orders.Application.Menu;
-using Comandas.Orders.Application.Orders;
 using Comandas.Orders.Domain.Discounts;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -13,12 +11,9 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        // Scoped: one instance per HTTP request, sharing that request's repositories and Unit of Work.
-        services.AddScoped<OrderApplicationService>();
-        services.AddScoped<MenuApplicationService>();
-
-        // Mediator: registers every IRequestHandler in this assembly, so a new use case needs no extra line here
-        // (Open/Closed). Handlers are transient and receive the request's scoped repositories and Unit of Work.
+        // Mediator: registers every IRequestHandler (commands and queries) in this assembly, so a new use case
+        // needs no extra line here (Open/Closed). Handlers are transient and receive the request's scoped
+        // repositories, read services and Unit of Work.
         services.AddMediatR(config => config.RegisterServicesFromAssembly(typeof(DependencyInjection).Assembly));
 
         // Discounts: the clock is a dependency (the real one here, a fake one in tests). TryAdd lets the host

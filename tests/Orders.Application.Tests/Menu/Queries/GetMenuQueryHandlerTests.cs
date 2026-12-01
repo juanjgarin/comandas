@@ -1,23 +1,26 @@
 using Comandas.Orders.Application.Menu;
+using Comandas.Orders.Application.Menu.Queries.GetMenu;
 using Comandas.Orders.Application.Tests.Fakes;
 using Comandas.Orders.Domain.Menu;
 using Comandas.Orders.Domain.Orders;
 using Comandas.SharedKernel.ValueObjects;
 
-namespace Comandas.Orders.Application.Tests.Menu;
+namespace Comandas.Orders.Application.Tests.Menu.Queries;
 
-public sealed class MenuApplicationServiceTests
+public sealed class GetMenuQueryHandlerTests
 {
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
     [Fact]
-    public async Task GetMenuAsync_ReturnsDishesAndCombosSortedByNameWithCalculatedPrices()
+    public async Task Handle_ReturnsDishesAndCombosSortedByNameWithCalculatedPrices()
     {
         var burger = Dish.Create("Burger", Money.Of(10m, "EUR"));
         var drink = Dish.Create("Drink", Money.Of(2.50m, "EUR"));
         var combo = Combo.Create("Burger menu", 10m, [(burger, Quantity.One), (drink, Quantity.One)]);
         drink.EnableTwoForOne();
-        var service = new MenuApplicationService(new InMemoryMenuItemRepository(drink, combo, burger));
+        var handler = new GetMenuQueryHandler(new InMemoryMenuItemRepository(drink, combo, burger));
 
-        var menu = await service.GetMenuAsync(TestContext.Current.CancellationToken);
+        var menu = await handler.Handle(new GetMenuQuery(), Ct);
 
         menu.Should().Equal(
             new MenuItemDto(burger.Id, "Burger", "Dish", 10m, "EUR", CanBeOrdered: true, IsTwoForOneEligible: false),
@@ -26,15 +29,15 @@ public sealed class MenuApplicationServiceTests
     }
 
     [Fact]
-    public async Task GetMenuAsync_ComboWithUnavailableComponent_IsNotOrderable()
+    public async Task Handle_ComboWithUnavailableComponent_IsNotOrderable()
     {
         var burger = Dish.Create("Burger", Money.Of(10m, "EUR"));
         var drink = Dish.Create("Drink", Money.Of(2.50m, "EUR"));
         var combo = Combo.Create("Burger menu", 10m, [(burger, Quantity.One), (drink, Quantity.One)]);
         drink.MarkUnavailable();
-        var service = new MenuApplicationService(new InMemoryMenuItemRepository(burger, drink, combo));
+        var handler = new GetMenuQueryHandler(new InMemoryMenuItemRepository(burger, drink, combo));
 
-        var menu = await service.GetMenuAsync(TestContext.Current.CancellationToken);
+        var menu = await handler.Handle(new GetMenuQuery(), Ct);
 
         menu.Single(item => item.Id == combo.Id).CanBeOrdered.Should().BeFalse();
     }
