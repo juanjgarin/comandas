@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Hosting plumbing shared by every executable (the three APIs and the gateway), like .NET Aspire's ServiceDefaults.
+    Technical only: no business rules and no knowledge of any service, so sharing it does not couple the services.
+  -->
+
+</Project>

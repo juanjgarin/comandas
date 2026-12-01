@@ -121,7 +121,7 @@ docker build -f src/Services/Menu/Menu.API/Dockerfile -t comandas/menu-api:dev .
 docker build -f src/Services/Kitchen/Kitchen.API/Dockerfile -t comandas/kitchen-api:dev .
 docker build -f src/Gateway/Comandas.Gateway/Dockerfile -t comandas/gateway:dev .
 docker compose up -d                             # infra only (D7: .NET services have the "app" profile)
-docker compose --profile app up -d --build       # whole system
+docker compose --profile app up -d --build --wait  # whole system; --wait returns once every container is healthy (~1 min)
 ./scripts/smoke-test.ps1                         # happy path against the running system (exit code 1 on failure)
 docker compose --profile app down                # stop everything (add -v to wipe volumes)
 

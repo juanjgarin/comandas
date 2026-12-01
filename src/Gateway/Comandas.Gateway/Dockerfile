@@ -1,6 +1,6 @@
 # Gateway (YARP): multi-stage build, same structure as the services. Build from the repository root:
 #   docker build -f src/Gateway/Comandas.Gateway/Dockerfile -t comandas/gateway .
-# The gateway references no other project, so only its own project file is needed to restore.
+# The gateway references only the hosting plumbing (Comandas.ServiceDefaults), no service code.
 
 ARG DOTNET_VERSION=10.0
 
@@ -10,9 +10,11 @@ ARG TARGETARCH
 WORKDIR /src
 
 COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
+COPY src/BuildingBlocks/Comandas.ServiceDefaults/Comandas.ServiceDefaults.csproj src/BuildingBlocks/Comandas.ServiceDefaults/
 COPY src/Gateway/Comandas.Gateway/Comandas.Gateway.csproj src/Gateway/Comandas.Gateway/
 RUN dotnet restore src/Gateway/Comandas.Gateway/Comandas.Gateway.csproj --arch $TARGETARCH
 
+COPY src/BuildingBlocks/Comandas.ServiceDefaults/ src/BuildingBlocks/Comandas.ServiceDefaults/
 COPY src/Gateway/ src/Gateway/
 RUN dotnet publish src/Gateway/Comandas.Gateway/Comandas.Gateway.csproj \
     --configuration Release \

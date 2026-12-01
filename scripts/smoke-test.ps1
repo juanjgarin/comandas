@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Smoke test: the happy path of an order against a RUNNING Orders API (by default the docker compose one).
+    Smoke test: the happy path of an order against the RUNNING system, through the gateway (by default the docker compose one, port 5000).
 
 .DESCRIPTION
     Not a replacement for the test suite: a quick end-to-end check that a deployed system starts and its main
@@ -10,11 +10,11 @@
 .EXAMPLE
     docker compose --profile app up -d --build
     ./scripts/smoke-test.ps1
-    ./scripts/smoke-test.ps1 -BaseUrl http://localhost:5102 -MenuUrl http://localhost:5103 -TimeoutSeconds 120
+    ./scripts/smoke-test.ps1 -BaseUrl http://localhost:5102 -MenuUrl http://localhost:5103 -TimeoutSeconds 120   # straight to the services
 #>
 param(
-    [string] $BaseUrl = "http://localhost:5102",
-    [string] $MenuUrl = "http://localhost:5103",
+    [string] $BaseUrl = "http://localhost:5000",
+    [string] $MenuUrl = "http://localhost:5000",
     [int] $TimeoutSeconds = 90
 )
 

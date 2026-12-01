@@ -5,5 +5,8 @@
   <ItemGroup>
     <PackageReference Include="Yarp.ReverseProxy" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\BuildingBlocks\Comandas.ServiceDefaults\Comandas.ServiceDefaults.csproj" />
+  </ItemGroup>
 
 </Project>

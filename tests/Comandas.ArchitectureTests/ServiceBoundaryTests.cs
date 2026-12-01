@@ -50,12 +50,25 @@ public sealed class ServiceBoundaryTests
     [InlineData("Orders.")]
     [InlineData("Menu.")]
     [InlineData("Kitchen.")]
-    [InlineData("Comandas.")] // not even the SharedKernel or the Contracts: it forwards HTTP, it does not understand it
+    [InlineData("Comandas.SharedKernel")] // not even the domain basics or the Contracts: it forwards HTTP, it does not understand it
+    [InlineData("Comandas.Contracts")]
     public void Gateway_DoesNotReferenceAnyServiceCode(string prefix)
     {
+        // Comandas.ServiceDefaults (hosting plumbing, step 4.11) is the one shared project it may use.
         References("Comandas.Gateway").Should().NotContain(
             name => name.StartsWith(prefix, StringComparison.Ordinal),
             "the gateway knows the services only by their network address (configuration)");
+    }
+
+    [Fact]
+    public void ServiceDefaults_KnowsNothingAboutTheBusiness()
+    {
+        // Shared by every executable, so it must stay technical: sharing business code here would couple the services.
+        References("Comandas.ServiceDefaults").Should().NotContain(
+            name => name.StartsWith("Comandas.", StringComparison.Ordinal)
+                || name.StartsWith("Orders.", StringComparison.Ordinal)
+                || name.StartsWith("Menu.", StringComparison.Ordinal)
+                || name.StartsWith("Kitchen.", StringComparison.Ordinal));
     }
 
     [Fact]

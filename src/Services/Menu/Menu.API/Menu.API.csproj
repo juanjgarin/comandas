@@ -23,6 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Menu.Application\Menu.Application.csproj" />
     <ProjectReference Include="..\Menu.Infrastructure\Menu.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Comandas.ServiceDefaults\Comandas.ServiceDefaults.csproj" />
   </ItemGroup>
 
 </Project>

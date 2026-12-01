@@ -19,6 +19,7 @@ COPY global.json Directory.Build.props Directory.Packages.props .editorconfig ./
 #     (Every project the API depends on must be listed here: a new project reference means a new line.)
 COPY src/BuildingBlocks/Comandas.SharedKernel/Comandas.SharedKernel.csproj src/BuildingBlocks/Comandas.SharedKernel/
 COPY src/BuildingBlocks/Comandas.Contracts/Comandas.Contracts.csproj       src/BuildingBlocks/Comandas.Contracts/
+COPY src/BuildingBlocks/Comandas.ServiceDefaults/Comandas.ServiceDefaults.csproj src/BuildingBlocks/Comandas.ServiceDefaults/
 COPY src/Services/Menu/Menu.Domain/Menu.Domain.csproj                       src/Services/Menu/Menu.Domain/
 COPY src/Services/Menu/Menu.Application/Menu.Application.csproj             src/Services/Menu/Menu.Application/
 COPY src/Services/Menu/Menu.Infrastructure/Menu.Infrastructure.csproj       src/Services/Menu/Menu.Infrastructure/

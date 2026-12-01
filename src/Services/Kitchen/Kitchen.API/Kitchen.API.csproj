@@ -23,6 +23,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Kitchen.Application\Kitchen.Application.csproj" />
     <ProjectReference Include="..\Kitchen.Infrastructure\Kitchen.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Comandas.ServiceDefaults\Comandas.ServiceDefaults.csproj" />
   </ItemGroup>
 
 </Project>

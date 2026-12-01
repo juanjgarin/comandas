@@ -6,10 +6,19 @@ using Comandas.Menu.Infrastructure;
 using Comandas.Menu.Infrastructure.HealthChecks;
 using Comandas.Menu.Infrastructure.Messaging;
 using Comandas.Menu.Infrastructure.Persistence;
+using Comandas.ServiceDefaults;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 
 // Same hosting setup as Orders.API (logging, errors, health, resilient migrations), for its own bounded context.
+
+// Started as the container health probe (step 4.11)? Answer and exit before building anything.
+if (HealthProbe.IsRequested(args))
+{
+    Environment.ExitCode = await HealthProbe.RunAsync(args);
+    return;
+}
+
 Log.Logger = LoggingSetup.CreateBootstrapLogger();
 
 try

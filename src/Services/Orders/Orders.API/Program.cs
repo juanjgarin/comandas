@@ -6,8 +6,16 @@ using Comandas.Orders.Infrastructure;
 using Comandas.Orders.Infrastructure.HealthChecks;
 using Comandas.Orders.Infrastructure.Messaging;
 using Comandas.Orders.Infrastructure.Persistence;
+using Comandas.ServiceDefaults;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
+
+// Started as the container health probe (step 4.11)? Answer and exit before building anything.
+if (HealthProbe.IsRequested(args))
+{
+    Environment.ExitCode = await HealthProbe.RunAsync(args);
+    return;
+}
 
 // Logging starts before anything else, so a failure while starting up is logged too.
 Log.Logger = LoggingSetup.CreateBootstrapLogger();
