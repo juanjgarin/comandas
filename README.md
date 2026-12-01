@@ -54,6 +54,27 @@ stateDiagram-v2
     Ready --> Delivered : Deliver
 ```
 
+## How an order travels
+
+The whole trip of one order, step by step, in plain words:
+
+1. **The waiter opens a table.** Orders creates the order (`Order.Create`).
+2. **They add items.** Orders looks at its own local copy of the menu, it does not ask the Menu service. Then I apply
+   the best discount: the system tries every discount that could apply and keeps the one that saves the most.
+3. **They confirm.** The order changes state, and the `OrderConfirmed` message is saved in the outbox table in the same
+   transaction as the order. Either both are saved or neither is.
+4. **The message goes out.** The outbox sends it to RabbitMQ. Kitchen receives it, creates a ticket, and SignalR pushes
+   the ticket to the kitchen screen, so it shows up without reloading.
+5. **The cook presses Start, then Ready.** Kitchen publishes `OrderPreparationStarted` and `OrderReady`.
+6. **Orders and Notifications react.** Orders receives both and moves the order forward. Notifications receives
+   `OrderReady` and "sends the email", which here is just a line in the log.
+7. **The waiter presses "Delivered".** The order is finished.
+
+If the order is cancelled instead, Orders announces it and Kitchen cancels its own ticket. There is no global undo
+between services, so each one undoes its own part.
+
+More detail, with the classes and methods involved, is in the [study guide](docs/study-guide.md#9-how-a-request-travels-the-whole-journey).
+
 ## The tech I used, and what for
 
 Versions are the ones pinned in the repo (`Directory.Packages.props`, `package.json`, `docker-compose.yml`).
