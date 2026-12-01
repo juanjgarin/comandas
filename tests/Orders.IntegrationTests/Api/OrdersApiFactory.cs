@@ -30,7 +30,7 @@ public sealed class OrdersApiFactory(string connectionString) : WebApplicationFa
         builder.ConfigureTestServices(services => services.AddMassTransitTestHarness(bus =>
         {
             bus.AddOrdersOutbox();
-            bus.AddConsumer<OrderConfirmedProbe>(); // a subscriber, like Kitchen will be
+            bus.AddConsumer<OrderEventsProbe>(); // a subscriber, like Kitchen will be
             bus.SetTestTimeouts(testTimeout: TimeSpan.FromSeconds(30), testInactivityTimeout: TimeSpan.FromSeconds(5));
         }));
     }

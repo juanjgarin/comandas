@@ -23,6 +23,7 @@ public static class MessagingRegistration
             // Inbox: OrderConfirmed is processed once even if RabbitMQ delivers it twice.
             bus.AddConfigureEndpointsCallback((context, _, endpoint) => endpoint.UseEntityFrameworkOutbox<KitchenDbContext>(context));
             bus.AddConsumer<OrderConfirmedConsumer>();
+            bus.AddConsumer<OrderCancelledConsumer>();
 
             bus.UsingRabbitMq((context, rabbit) =>
             {

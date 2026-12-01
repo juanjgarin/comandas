@@ -26,6 +26,7 @@ internal sealed class KitchenTicketReadService(KitchenDbContext context) : IKitc
                 ticket.ReceivedAt,
                 ticket.StartedAt,
                 ticket.ReadyAt,
+                ticket.CancelledAt,
                 ticket.Items.Select(item => new TicketItemDto(item.MenuItemId, item.Name, item.Quantity)).ToList()))
             .ToListAsync(cancellationToken);
     }

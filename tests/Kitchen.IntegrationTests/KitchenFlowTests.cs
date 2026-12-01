@@ -77,6 +77,50 @@ public sealed class KitchenFlowTests(KitchenApiFixture api)
     }
 
     [Fact]
+    public async Task OrderCancelled_CancelsThePendingTicket()
+    {
+        var orderId = Guid.NewGuid();
+        await Harness.Bus.Publish(Confirmed(orderId, table: 11), Ct);
+        var ticket = await WaitForTicketAsync(orderId);
+
+        await Harness.Bus.Publish(new OrderCancelled(orderId, Now.AddMinutes(2)), Ct);
+
+        await WaitUntilAsync(() => GetTicketsAsync().GetAwaiter().GetResult().Single(t => t.Id == ticket.Id).Status == "Cancelled");
+        var start = await _client.PostAsync($"/api/kitchen/tickets/{ticket.Id}/start", content: null, Ct);
+        start.StatusCode.Should().Be(HttpStatusCode.Conflict, "a cancelled ticket is not cooked");
+    }
+
+    [Fact]
+    public async Task OrderCancelled_AfterReady_KeepsTheTicketReadyWithoutFailing()
+    {
+        var orderId = Guid.NewGuid();
+        await Harness.Bus.Publish(Confirmed(orderId, table: 12), Ct);
+        var ticket = await WaitForTicketAsync(orderId);
+        await _client.PostAsync($"/api/kitchen/tickets/{ticket.Id}/start", content: null, Ct);
+        await _client.PostAsync($"/api/kitchen/tickets/{ticket.Id}/ready", content: null, Ct);
+
+        await Harness.Bus.Publish(new OrderCancelled(orderId, Now.AddMinutes(20)), Ct);
+
+        await WaitUntilAsync(() => Harness.Consumed.Select<OrderCancelled>(Ct).Any(message => message.Context.Message.OrderId == orderId));
+        Harness.Consumed.Select<OrderCancelled>(Ct).Single(message => message.Context.Message.OrderId == orderId)
+            .Exception.Should().BeNull("the food exists: it is logged for a person, not retried as an error");
+        (await GetTicketsAsync()).Single(t => t.Id == ticket.Id).Status.Should().Be("Ready");
+    }
+
+    [Fact]
+    public async Task OrderCancelled_ForAnOrderTheKitchenNeverSaw_IsIgnored()
+    {
+        var orderId = Guid.NewGuid();
+
+        await Harness.Bus.Publish(new OrderCancelled(orderId, Now), Ct);
+
+        await WaitUntilAsync(() => Harness.Consumed.Select<OrderCancelled>(Ct).Any(message => message.Context.Message.OrderId == orderId));
+        Harness.Consumed.Select<OrderCancelled>(Ct).Single(message => message.Context.Message.OrderId == orderId)
+            .Exception.Should().BeNull();
+        (await GetTicketsAsync()).Should().NotContain(t => t.OrderId == orderId);
+    }
+
+    [Fact]
     public async Task UnknownTicket_Returns404()
     {
         var response = await _client.PostAsync($"/api/kitchen/tickets/{Guid.NewGuid()}/start", content: null, Ct);

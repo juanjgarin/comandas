@@ -27,6 +27,9 @@ namespace Comandas.Kitchen.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<DateTimeOffset?>("CancelledAt")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uniqueidentifier");
 

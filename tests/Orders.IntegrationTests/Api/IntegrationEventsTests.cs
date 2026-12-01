@@ -80,6 +80,28 @@ public sealed class IntegrationEventsTests(OrdersApiFixture api) : IClassFixture
     }
 
     [Fact]
+    public async Task CancelOrder_PublishesOrderCancelled()
+    {
+        var harness = api.Factory.Services.GetTestHarness();
+        var client = api.Factory.CreateClient();
+        var created = await client.PostAsJsonAsync("/api/orders", new { tableNumber = 63 }, Ct);
+        var orderId = Guid.Parse(created.Headers.Location!.AbsolutePath.Split('/')[^1]); // Always set on a 201.
+
+        var cancel = await client.PostAsync($"/api/orders/{orderId}/cancel", content: null, Ct);
+
+        cancel.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        for (var attempt = 0; attempt < 75 && !CancelledDelivered(); attempt++)
+        {
+            await Task.Delay(TimeSpan.FromMilliseconds(200), Ct);
+        }
+
+        CancelledDelivered().Should().BeTrue("the kitchen must learn about the cancellation (step 4.9)");
+
+        bool CancelledDelivered() =>
+            harness.Consumed.Select<OrderCancelled>(Ct).Any(message => message.Context.Message.OrderId == orderId);
+    }
+
+    [Fact]
     public async Task OrderNotConfirmed_PublishesNothing()
     {
         var harness = api.Factory.Services.GetTestHarness();
@@ -113,7 +135,7 @@ public sealed class IntegrationEventsTests(OrdersApiFixture api) : IClassFixture
     }
 
     /// <summary>
-    /// "Delivered" = received by a subscriber (the test's <see cref="OrderConfirmedProbe"/>). The Outbox delivery service
+    /// "Delivered" = received by a subscriber (the test's <see cref="OrderEventsProbe"/>). The Outbox delivery service
     /// forwards the stored, already-serialized message to the transport, which the harness's publish/send observers do
     /// not record; what a consumer received is the end-to-end proof anyway.
     /// </summary>

@@ -9,6 +9,7 @@ public sealed record TicketDto(
     DateTimeOffset ReceivedAt,
     DateTimeOffset? StartedAt,
     DateTimeOffset? ReadyAt,
+    DateTimeOffset? CancelledAt,
     IReadOnlyList<TicketItemDto> Items);
 
 public sealed record TicketItemDto(Guid MenuItemId, string Name, int Quantity);

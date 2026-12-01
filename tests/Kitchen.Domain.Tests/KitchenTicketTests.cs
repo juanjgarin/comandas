@@ -60,6 +60,63 @@ public sealed class KitchenTicketTests
         act.Should().Throw<DomainException>();
     }
 
+    [Fact]
+    public void Cancel_WhenPending_CancelsAndRecordsTheTime()
+    {
+        var ticket = NewTicket();
+
+        ticket.Cancel(T0.AddMinutes(3));
+
+        ticket.Status.Should().Be(TicketStatus.Cancelled);
+        ticket.CancelledAt.Should().Be(T0.AddMinutes(3));
+    }
+
+    [Fact]
+    public void Cancel_WhenInPreparation_StopsTheWork()
+    {
+        var ticket = NewTicket();
+        ticket.StartPreparation(T0);
+
+        ticket.Cancel(T0.AddMinutes(1));
+
+        ticket.Status.Should().Be(TicketStatus.Cancelled);
+    }
+
+    [Fact]
+    public void Cancel_Twice_KeepsTheFirstCancellation()
+    {
+        var ticket = NewTicket();
+        ticket.Cancel(T0.AddMinutes(1));
+
+        ticket.Cancel(T0.AddMinutes(5)); // the same message delivered again
+
+        ticket.CancelledAt.Should().Be(T0.AddMinutes(1));
+    }
+
+    [Fact]
+    public void Cancel_WhenReady_ThrowsDomainException()
+    {
+        var ticket = NewTicket();
+        ticket.StartPreparation(T0);
+        ticket.MarkReady(T0.AddMinutes(10));
+
+        var act = () => ticket.Cancel(T0.AddMinutes(11));
+
+        act.Should().Throw<DomainException>().WithMessage("*already at the pass*");
+        ticket.Status.Should().Be(TicketStatus.Ready);
+    }
+
+    [Fact]
+    public void StartPreparation_WhenCancelled_ThrowsDomainException()
+    {
+        var ticket = NewTicket();
+        ticket.Cancel(T0);
+
+        var act = () => ticket.StartPreparation(T0.AddMinutes(1));
+
+        act.Should().Throw<DomainException>().WithMessage("*Cancelled*");
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(-1)]

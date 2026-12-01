@@ -7,7 +7,7 @@ namespace Comandas.Kitchen.Domain.Tickets;
 /// and how far it is. Born from the Orders service's OrderConfirmed event; one ticket per order.
 /// </summary>
 /// <remarks>
-/// A small, explicit state machine (Pending → InPreparation → Ready). The order's richer lifecycle stays in Orders;
+/// A small, explicit state machine (Pending → InPreparation → Ready, and Cancelled from either of the first two). The order's richer lifecycle stays in Orders;
 /// the kitchen only models what the kitchen does. Different context, different model.
 /// </remarks>
 public sealed class KitchenTicket : AggregateRoot<Guid>
@@ -43,6 +43,8 @@ public sealed class KitchenTicket : AggregateRoot<Guid>
 
     public DateTimeOffset? ReadyAt { get; private set; }
 
+    public DateTimeOffset? CancelledAt { get; private set; }
+
     public static KitchenTicket Create(Guid orderId, int tableNumber, IReadOnlyCollection<TicketItem> items, DateTimeOffset receivedAt)
     {
         ArgumentNullException.ThrowIfNull(items);
@@ -69,6 +71,27 @@ public sealed class KitchenTicket : AggregateRoot<Guid>
         EnsureStatus(TicketStatus.InPreparation, "mark as ready");
         Status = TicketStatus.Ready;
         ReadyAt = now;
+    }
+
+    /// <summary>
+    /// Compensation for a cancelled order (step 4.9): stop working on it. Allowed while the food is not ready yet;
+    /// cancelling again changes nothing (the message may arrive twice). Once Ready the food exists, so this is
+    /// rejected and the decision goes to people.
+    /// </summary>
+    public void Cancel(DateTimeOffset now)
+    {
+        if (Status == TicketStatus.Cancelled)
+        {
+            return;
+        }
+
+        if (Status == TicketStatus.Ready)
+        {
+            throw new DomainException("Cannot cancel a ticket that is Ready: the food is already at the pass.");
+        }
+
+        Status = TicketStatus.Cancelled;
+        CancelledAt = now;
     }
 
     private void EnsureStatus(TicketStatus expected, string action)
