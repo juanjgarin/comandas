@@ -4,6 +4,7 @@ using Comandas.Orders.Application;
 using Comandas.Orders.Application.Common;
 using Comandas.Orders.Infrastructure;
 using Comandas.Orders.Infrastructure.HealthChecks;
+using Comandas.Orders.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Serilog;
 
@@ -19,6 +20,7 @@ try
     // --- Composition root: the only place that knows every layer and wires them together. ---
     builder.Services.Configure<RestaurantOptions>(builder.Configuration.GetSection(RestaurantOptions.SectionName));
     builder.Services.Configure<DiscountOptions>(builder.Configuration.GetSection(DiscountOptions.SectionName));
+    builder.Services.Configure<DatabaseStartupOptions>(builder.Configuration.GetSection(DatabaseStartupOptions.SectionName));
 
     var connectionString = builder.Configuration.GetConnectionString("OrdersDb");
     if (string.IsNullOrWhiteSpace(connectionString))
@@ -41,7 +43,7 @@ try
 
     var app = builder.Build();
 
-    // Creates/updates the database schema and seeds the sample menu.
+    // Creates/updates the database schema and seeds the sample menu; waits for SQL Server if it is still starting.
     await app.Services.ApplyMigrationsAsync();
 
     // One log event per request; before the exception handler so it sees the final status code.

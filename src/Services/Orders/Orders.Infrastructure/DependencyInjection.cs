@@ -41,14 +41,9 @@ public static class DependencyInjection
     }
 
     /// <summary>
-    /// Applies pending migrations (and then the seeding hooks) on startup. Fine for development and this
-    /// project; production systems usually apply migrations in the deployment pipeline instead.
+    /// Applies pending migrations and seeding on startup, waiting (with retries) for SQL Server to accept
+    /// connections. See <see cref="StartupMigration"/>.
     /// </summary>
-    public static async Task ApplyMigrationsAsync(this IServiceProvider services, CancellationToken cancellationToken = default)
-    {
-        await using var scope = services.CreateAsyncScope();
-        var context = scope.ServiceProvider.GetRequiredService<OrdersDbContext>();
-
-        await context.Database.MigrateAsync(cancellationToken);
-    }
+    public static Task ApplyMigrationsAsync(this IServiceProvider services, CancellationToken cancellationToken = default) =>
+        StartupMigration.RunAsync(services, cancellationToken);
 }

@@ -50,6 +50,11 @@
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="10.0.15" />
   </ItemGroup>
 
+  <!-- Resilience: retries with backoff, timeouts (Polly v8 core, BSD-3) -->
+  <ItemGroup>
+    <PackageVersion Include="Polly.Core" Version="8.9.1" />
+  </ItemGroup>
+
   <!-- Testing -->
   <ItemGroup>
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
