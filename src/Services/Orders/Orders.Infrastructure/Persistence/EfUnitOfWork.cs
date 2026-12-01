@@ -1,5 +1,7 @@
 using Comandas.Orders.Application.Abstractions;
+using Comandas.Orders.Application.Common;
 using Comandas.SharedKernel.Domain;
+using Microsoft.EntityFrameworkCore;
 
 namespace Comandas.Orders.Infrastructure.Persistence;
 
@@ -14,7 +16,16 @@ internal sealed class EfUnitOfWork(OrdersDbContext context, IDomainEventDispatch
     {
         // 1. Save. If it fails (e.g. a concurrency conflict), it throws here: nothing is announced, and the
         //    events stay on the aggregates.
-        await context.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await context.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            // Translate the EF Core detail into the Application's own exception (the API must not know EF Core).
+            throw new ConcurrencyConflictException(
+                "The data was changed by someone else since it was loaded. Reload it and try again.", exception);
+        }
 
         // 2. Collect the events of every tracked aggregate, and clear them so they are announced only once.
         var aggregates = context.ChangeTracker.Entries<IHasDomainEvents>()

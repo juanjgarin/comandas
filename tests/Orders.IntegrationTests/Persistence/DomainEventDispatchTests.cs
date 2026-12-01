@@ -1,3 +1,4 @@
+using Comandas.Orders.Application.Common;
 using Comandas.Orders.Domain.Menu;
 using Comandas.Orders.Domain.Orders;
 using Comandas.Orders.Domain.Orders.Events;
@@ -83,7 +84,8 @@ public sealed class DomainEventDispatchTests(SqlServerFixture database)
         var dispatcherB = new RecordingDomainEventDispatcher();
         var act = () => new EfUnitOfWork(contextB, dispatcherB).SaveChangesAsync(Ct);
 
-        await act.Should().ThrowAsync<DbUpdateConcurrencyException>();
+        (await act.Should().ThrowAsync<ConcurrencyConflictException>())
+            .WithInnerException<DbUpdateConcurrencyException>();
         dispatcherB.Dispatched.Should().BeEmpty("a change that was not saved must not be announced");
         orderB.DomainEvents.Should().ContainSingle().Which.Should().BeOfType<OrderCancelledDomainEvent>();
     }

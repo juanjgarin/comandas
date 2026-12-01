@@ -19,6 +19,11 @@
     </PackageReference>
   </ItemGroup>
 
+  <!-- HTTP adapters (e.g. the exception handler) are internal; the API unit tests may use them directly. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Orders.API.Tests" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\Orders.Application\Orders.Application.csproj" />
     <ProjectReference Include="..\Orders.Infrastructure\Orders.Infrastructure.csproj" />

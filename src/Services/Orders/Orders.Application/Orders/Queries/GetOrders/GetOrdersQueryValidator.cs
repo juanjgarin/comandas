@@ -12,7 +12,8 @@ public sealed class GetOrdersQueryValidator : AbstractValidator<GetOrdersQuery>
             .InclusiveBetween(Order.MinTableNumber, Order.MaxTableNumber)
             .When(query => query.TableNumber is not null);
 
-        // Enum binding accepts any number (e.g. ?status=42); only defined statuses are valid.
+        // A C# enum can hold any number, e.g. (OrderStatus)42. ASP.NET's model binding already rejects ?status=42,
+        // but the query may have other callers (a worker, a test): the use case protects itself.
         RuleFor(query => query.Status)
             .IsInEnum()
             .When(query => query.Status is not null);

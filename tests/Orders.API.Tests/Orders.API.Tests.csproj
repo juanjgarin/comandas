@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Unit tests of the HTTP adapters (no server, no database). End-to-end HTTP tests arrive in step 2.12. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- FakeLogger: asserts what the exception handler logs. -->
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Services\Orders\Orders.API\Orders.API.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,3 +1,4 @@
+using Comandas.Orders.Application.Common;
 using Comandas.Orders.Domain.Menu;
 using Comandas.Orders.Domain.Orders;
 using Comandas.Orders.Infrastructure.Persistence;
@@ -9,7 +10,8 @@ namespace Comandas.Orders.IntegrationTests.Persistence;
 
 /// <summary>
 /// Optimistic concurrency with RowVersion: two users load the same order; the first save wins and the
-/// second gets DbUpdateConcurrencyException instead of silently overwriting (a "lost update").
+/// second gets ConcurrencyConflictException (wrapping EF's DbUpdateConcurrencyException) instead of silently
+/// overwriting (a "lost update").
 /// </summary>
 public sealed class ConcurrencyTests(SqlServerFixture database)
 {
@@ -40,7 +42,8 @@ public sealed class ConcurrencyTests(SqlServerFixture database)
         orderSeenByB!.Cancel();
         var act = () => new EfUnitOfWork(contextB, new RecordingDomainEventDispatcher()).SaveChangesAsync(Ct);
 
-        await act.Should().ThrowAsync<DbUpdateConcurrencyException>();
+        (await act.Should().ThrowAsync<ConcurrencyConflictException>())
+            .WithInnerException<DbUpdateConcurrencyException>();
 
         await using var readContext = database.CreateContext();
         var stored = await new OrderRepository(readContext).GetByIdAsync(order.Id, Ct);

@@ -19,7 +19,7 @@ Practice/portfolio project: a restaurant order-management system built to learn 
 - `src/BuildingBlocks/Comandas.Contracts` — integration events only (records, no behavior).
 - `src/Services/<Service>/<Service>.{Domain,Application,Infrastructure,API}` — one Clean Architecture service per bounded context.
 - `src/Gateway/Comandas.Gateway` — YARP. `src/Web/comandas-web` — React frontend.
-- `tests/<Project>.Tests` (unit), `tests/<Service>.IntegrationTests`, `tests/Comandas.ArchitectureTests`.
+- `tests/<Project>.Tests` (unit, e.g. `Orders.API.Tests` for HTTP adapters), `tests/<Service>.IntegrationTests`, `tests/Comandas.ArchitectureTests`.
 
 ## Dependency rules (enforced by architecture tests)
 

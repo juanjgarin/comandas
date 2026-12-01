@@ -65,5 +65,5 @@ POST {{baseUrl}}/api/orders/{{createOrder.response.body.$.id}}/deliver
 GET {{baseUrl}}/api/orders/{{createOrder.response.body.$.id}}
 
 ### 8. Invalid transition: cancelling a delivered order.
-### Until step 2.11 (ProblemDetails) this returns a 500; afterwards a clear 4xx error.
+### Returns 409 Conflict as ProblemDetails: the domain rejects the transition (DomainException -> 409, step 2.11).
 POST {{baseUrl}}/api/orders/{{createOrder.response.body.$.id}}/cancel
