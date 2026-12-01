@@ -20,6 +20,9 @@ public sealed class SqlServerFixture : IAsyncLifetime
 
     private string _connectionString = string.Empty;
 
+    /// <summary>Connection string of the test database (the API under test is pointed at it).</summary>
+    public string ConnectionString => _connectionString;
+
     public async ValueTask InitializeAsync()
     {
         await _container.StartAsync();

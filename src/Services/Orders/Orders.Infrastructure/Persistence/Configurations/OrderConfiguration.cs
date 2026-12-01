@@ -9,6 +9,9 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
 {
     public const string RowVersionProperty = "RowVersion";
 
+    /// <summary>Shadow foreign key from each order line to its order.</summary>
+    public const string OrderForeignKey = "OrderId";
+
     public void Configure(EntityTypeBuilder<Order> builder)
     {
         builder.ToTable("Orders");
@@ -41,7 +44,7 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         // IsRequired: a shadow foreign key is optional by default, which would allow orphan lines (OrderId NULL).
         builder.HasMany(order => order.Lines)
             .WithOne()
-            .HasForeignKey("OrderId")
+            .HasForeignKey(OrderForeignKey)
             .IsRequired()
             .OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(order => order.Lines).UsePropertyAccessMode(PropertyAccessMode.Field);

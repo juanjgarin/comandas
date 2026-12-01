@@ -1,11 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Persistence tests against a REAL SQL Server started in Docker by Testcontainers (Docker must be running). -->
+  <!--
+    Tests against a REAL SQL Server started in Docker by Testcontainers (Docker must be running):
+    Persistence/ talks to EF Core directly; Api/ calls the real API over HTTP (WebApplicationFactory).
+  -->
   <ItemGroup>
     <PackageReference Include="Testcontainers.MsSql" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Services\Orders\Orders.API\Orders.API.csproj" />
     <ProjectReference Include="..\..\src\Services\Orders\Orders.Infrastructure\Orders.Infrastructure.csproj" />
   </ItemGroup>
 

@@ -51,5 +51,7 @@
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.15" />
     <!-- FakeLogger: captures log entries so tests can assert on them. -->
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="10.11.1" />
+    <!-- WebApplicationFactory: hosts the real API in memory for end-to-end HTTP tests. -->
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
   </ItemGroup>
 </Project>

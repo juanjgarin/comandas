@@ -1,5 +1,6 @@
 using Comandas.Orders.Domain.Menu;
 using Comandas.Orders.Domain.Orders;
+using Comandas.Orders.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
 namespace Comandas.Orders.Infrastructure.Persistence;
@@ -14,11 +15,52 @@ public sealed class OrdersDbContext(DbContextOptions<OrdersDbContext> options) :
 
     public DbSet<MenuItem> MenuItems => Set<MenuItem>();
 
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        TouchOrdersWithChangedLines();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        TouchOrdersWithChangedLines();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
 
         // Picks up every IEntityTypeConfiguration<T> in this assembly.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(OrdersDbContext).Assembly);
+    }
+
+    /// <summary>
+    /// The aggregate is versioned as a WHOLE through its root's RowVersion. A change to the lines alone would only
+    /// produce <c>UPDATE OrderLines</c>, which checks no version, so two waiters editing lines at the same time
+    /// would overwrite each other silently. Marking the order as modified adds an <c>UPDATE Orders ... WHERE
+    /// RowVersion = @original</c> to the same transaction: it detects the conflict and bumps the version.
+    /// </summary>
+    /// <remarks>Closes the gap found in step 1.16 (step 2.12). Overridden here, not in the Unit of Work, so that
+    /// EVERY save through this context is protected.</remarks>
+    private void TouchOrdersWithChangedLines()
+    {
+        // Entries() runs DetectChanges first, so the states below are up to date.
+        var ordersWithChangedLines = ChangeTracker.Entries<OrderLine>()
+            .Where(line => line.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)
+            .Select(line =>
+            {
+                var foreignKey = line.Property<Guid>(OrderConfiguration.OrderForeignKey);
+                return line.State == EntityState.Added ? foreignKey.CurrentValue : foreignKey.OriginalValue;
+            })
+            .ToHashSet();
+
+        foreach (var order in ChangeTracker.Entries<Order>())
+        {
+            if (order.State == EntityState.Unchanged && ordersWithChangedLines.Contains(order.Entity.Id))
+            {
+                order.State = EntityState.Modified;
+            }
+        }
     }
 }
