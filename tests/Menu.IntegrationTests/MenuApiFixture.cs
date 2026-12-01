@@ -35,6 +35,7 @@ public sealed class MenuApiFixture : IAsyncLifetime
         {
             builder.UseEnvironment("Testing");
             builder.UseSetting("ConnectionStrings:MenuDb", connectionString);
+            builder.UseSetting("ConnectionStrings:Redis", string.Empty); // in-process cache: no Redis in tests
 
             // In-memory bus instead of RabbitMQ; the Outbox is re-applied because the harness replaces the scoped
             // publish endpoint (same reason as in Orders' tests). The probe plays the role of the Orders service.

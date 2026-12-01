@@ -46,6 +46,17 @@ services:
       retries: 10
       start_period: 20s
 
+  redis:
+    # 7.2: the last Redis line under the BSD license (7.4+ changed license; same reasoning as decision D1).
+    image: redis:7.2-alpine
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
   # ---------- .NET services (profile "app") ----------
   orders-api:
     profiles: [app]
@@ -82,6 +93,7 @@ services:
       RabbitMq__Host: rabbitmq
       RabbitMq__Username: ${RABBITMQ_USER:-comandas}
       RabbitMq__Password: ${RABBITMQ_PASSWORD}
+      ConnectionStrings__Redis: "redis:6379,abortConnect=false,connectTimeout=1000,syncTimeout=1000"
       TZ: ${TZ:-Europe/Madrid}
     ports:
       - "${MENU_API_PORT:-5103}:8080"
@@ -89,6 +101,8 @@ services:
       sqlserver:
         condition: service_healthy
       rabbitmq:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     restart: unless-stopped
 

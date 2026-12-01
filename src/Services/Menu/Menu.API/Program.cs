@@ -29,7 +29,9 @@ try
     }
 
     builder.Services.AddApplication();
-    builder.Services.AddInfrastructure(connectionString);
+
+    // Redis for the menu cache (step 4.6). Empty = in-process cache, so the API also runs without Redis.
+    builder.Services.AddInfrastructure(connectionString, builder.Configuration.GetConnectionString("Redis"));
 
     // Menu announces its changes (MenuItemCreated, MenuItemPriceChanged, MenuItemRemoved) through RabbitMQ.
     var rabbitMq = builder.Configuration.GetSection(RabbitMqOptions.SectionName).Get<RabbitMqOptions>() ?? new RabbitMqOptions();
