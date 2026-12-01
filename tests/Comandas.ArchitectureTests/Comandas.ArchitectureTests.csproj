@@ -20,6 +20,7 @@
     <ProjectReference Include="..\..\src\Services\Kitchen\Kitchen.Application\Kitchen.Application.csproj" />
     <ProjectReference Include="..\..\src\Services\Kitchen\Kitchen.Infrastructure\Kitchen.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Services\Kitchen\Kitchen.API\Kitchen.API.csproj" />
+    <ProjectReference Include="..\..\src\Gateway\Comandas.Gateway\Comandas.Gateway.csproj" />
   </ItemGroup>
 
 </Project>

@@ -113,11 +113,13 @@ $env:ASPNETCORE_ENVIRONMENT = "Development"
 dotnet run --project src/Services/Orders/Orders.API
 dotnet run --project src/Services/Menu/Menu.API     # port 5103 (Orders: 5102)
 dotnet run --project src/Services/Kitchen/Kitchen.API  # port 5104
+dotnet run --project src/Gateway/Comandas.Gateway        # port 5000: single entry point (/api/menu, /api/orders, /api/kitchen)
 
 # Docker (from phase 3). Images build from the repo root; .dockerignore keeps tests, docs and secrets out.
 docker build -f src/Services/Orders/Orders.API/Dockerfile -t comandas/orders-api:dev .
 docker build -f src/Services/Menu/Menu.API/Dockerfile -t comandas/menu-api:dev .
 docker build -f src/Services/Kitchen/Kitchen.API/Dockerfile -t comandas/kitchen-api:dev .
+docker build -f src/Gateway/Comandas.Gateway/Dockerfile -t comandas/gateway:dev .
 docker compose up -d                             # infra only (D7: .NET services have the "app" profile)
 docker compose --profile app up -d --build       # whole system
 ./scripts/smoke-test.ps1                         # happy path against the running system (exit code 1 on failure)

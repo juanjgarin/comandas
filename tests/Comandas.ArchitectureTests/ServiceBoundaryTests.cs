@@ -46,6 +46,18 @@ public sealed class ServiceBoundaryTests
             "services only talk through integration events (Comandas.Contracts), never through each other's code");
     }
 
+    [Theory]
+    [InlineData("Orders.")]
+    [InlineData("Menu.")]
+    [InlineData("Kitchen.")]
+    [InlineData("Comandas.")] // not even the SharedKernel or the Contracts: it forwards HTTP, it does not understand it
+    public void Gateway_DoesNotReferenceAnyServiceCode(string prefix)
+    {
+        References("Comandas.Gateway").Should().NotContain(
+            name => name.StartsWith(prefix, StringComparison.Ordinal),
+            "the gateway knows the services only by their network address (configuration)");
+    }
+
     [Fact]
     public void MenuDomain_DependsOnlyOnSharedKernel()
     {

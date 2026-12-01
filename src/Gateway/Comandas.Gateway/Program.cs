@@ -1,0 +1,21 @@
+// API Gateway pattern (step 4.10): clients talk to ONE address; YARP forwards each request to the service that owns
+// its path. Routes and service addresses are configuration ("ReverseProxy" in appsettings.json, overridden by
+// environment variables in compose), so moving a service changes a setting, not the clients or this code.
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddReverseProxy().LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
+
+// Live = the process answers. Ready = it can forward; the gateway has no dependencies of its own (each service
+// reports its own readiness), so both are the same here.
+builder.Services.AddHealthChecks();
+
+var app = builder.Build();
+
+app.MapHealthChecks("/health/live");
+app.MapHealthChecks("/health/ready");
+app.MapReverseProxy();
+
+await app.RunAsync();
+
+/// <summary>Entry point; public so the tests can host the gateway with WebApplicationFactory.</summary>
+public partial class Program;

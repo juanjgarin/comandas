@@ -127,6 +127,26 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # ---------- Single entry point (step 4.10) ----------
+  gateway:
+    profiles: [app]
+    build:
+      context: .
+      dockerfile: src/Gateway/Comandas.Gateway/Dockerfile
+    image: comandas/gateway:dev
+    environment:
+      # Same routes as in appsettings.json; only the addresses change: inside the network, each service by its name.
+      ReverseProxy__Clusters__menu__Destinations__menu-api__Address: http://menu-api:8080
+      ReverseProxy__Clusters__orders__Destinations__orders-api__Address: http://orders-api:8080
+      ReverseProxy__Clusters__kitchen__Destinations__kitchen-api__Address: http://kitchen-api:8080
+    ports:
+      - "${GATEWAY_PORT:-5000}:8080"
+    depends_on:
+      - menu-api
+      - orders-api
+      - kitchen-api
+    restart: unless-stopped
+
 volumes:
   sqlserver-data:
   rabbitmq-data:

@@ -4,6 +4,9 @@
     <Project Path="src/BuildingBlocks/Comandas.Contracts/Comandas.Contracts.csproj" />
     <Project Path="src/BuildingBlocks/Comandas.SharedKernel/Comandas.SharedKernel.csproj" />
   </Folder>
+  <Folder Name="/src/Gateway/">
+    <Project Path="src/Gateway/Comandas.Gateway/Comandas.Gateway.csproj" />
+  </Folder>
   <Folder Name="/src/Services/" />
   <Folder Name="/src/Services/Kitchen/">
     <Project Path="src/Services/Kitchen/Kitchen.API/Kitchen.API.csproj" />
@@ -25,6 +28,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Comandas.ArchitectureTests/Comandas.ArchitectureTests.csproj" />
+    <Project Path="tests/Comandas.Gateway.Tests/Comandas.Gateway.Tests.csproj" />
     <Project Path="tests/Comandas.SharedKernel.Tests/Comandas.SharedKernel.Tests.csproj" />
     <Project Path="tests/Kitchen.Domain.Tests/Kitchen.Domain.Tests.csproj" />
     <Project Path="tests/Kitchen.IntegrationTests/Kitchen.IntegrationTests.csproj" />

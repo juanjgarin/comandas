@@ -66,6 +66,11 @@
     <PackageVersion Include="MassTransit.EntityFrameworkCore" Version="8.5.12" />
   </ItemGroup>
 
+  <!-- API Gateway: reverse proxy (MIT) -->
+  <ItemGroup>
+    <PackageVersion Include="Yarp.ReverseProxy" Version="2.3.0" />
+  </ItemGroup>
+
   <!-- Testing -->
   <ItemGroup>
     <PackageVersion Include="xunit.v3" Version="4.0.3" />

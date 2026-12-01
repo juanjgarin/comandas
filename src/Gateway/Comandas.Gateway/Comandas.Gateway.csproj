@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- API Gateway (YARP): the single entry point. No business logic and no reference to any service's code:
+       it only knows each service's network address, from configuration. -->
+  <ItemGroup>
+    <PackageReference Include="Yarp.ReverseProxy" />
+  </ItemGroup>
+
+</Project>
